@@ -1,0 +1,416 @@
+[
+  {
+    "id": 1,
+    "title": "WELCOME",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/ff003c/ffffff?text=HPH",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/welcome_and_gloc_plug.mp3",
+    "isSpotlight": true
+  },
+  {
+    "id": 2,
+    "title": "SLIME SKREEZY",
+    "artist": "eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SLIME",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/Scree%20Z%20Slime.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 3,
+    "title": "WEDGAF",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=WEDGAF",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/Chrome%20Barrel%20Click.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 4,
+    "title": "LACKIN",
+    "artist": "HPH ft. eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=LACKIN",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/lackin%5BHPH-eSKREEZe%5D.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 5,
+    "title": "FUCKYOUDIE",
+    "artist": "eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=OVERTHRONE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/fuck_you_die_dumbfuck_gem_1_(cover)_(1).mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 6,
+    "title": "OVERTHRONE (VIP MIX)",
+    "artist": "S. P. G",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/ff003c/ffffff?text=OVERTHRONE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/ovarownSlime%20Ritual%20(VIP%20MIX)%20-%20%7BS.%20P.%20G%7D%20(Remix).mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 7,
+    "title": "WIZARDMAN (Remix)",
+    "artist": "Skree-zzzzz",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=WIZARDMAN",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/%5Bwizard%20mann2%5D%20Skree-zzzzz%20(Remix).wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 8,
+    "title": "NOT RIGHT",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=NOT+RIGHT",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/%EA%A7%81I%F0%93%8A%88%E2%8B%BF%E2%93%B6%F0%9D%96%99%F0%9D%96%8D%F0%9D%96%8A%E2%84%A4%F0%93%8A%89%20-%20something%20ain't%20rightI%EA%A7%82.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 9,
+    "title": "THE SWAGGIN WAGON",
+    "artist": "TRILL-BO SWAGGINZ",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SWAGGIN+WAGON",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/THE_SWAGGIN_WAGON%5BTRILL-BO_SWAGGINZ%5D.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 10,
+    "title": "PUT THE FRIES IN THE BAG",
+    "artist": "eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=FRIES",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/lackinonfries.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 11,
+    "title": "SKREEZUS CHRIST",
+    "artist": "eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SKREEZUS",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/Skreezusjesus2.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 12,
+    "title": "RACE2GRACE",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=RACE2GRACE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/A%20race%20to%20grace.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 13,
+    "title": "THE ZIZZLEZOP v5.0",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/ff003c/ffffff?text=ZIZZLEZOP+5",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/%E2%80%A0ZizzleZop(TheCrown)%5Bshifted%5D%20.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 14,
+    "title": "UH-NOOB-US",
+    "artist": "NATE DOGG x eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=UH-NOOB-US",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/NATE%20DOGGu8u77u%20(Remastered)%20(1)%20(1).mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 15,
+    "title": "THE ZIZZLEZOP v3.2",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=ZIZZLEZOP+3",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/when%20I%20come%20around(theydontlikeit).mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 16,
+    "title": "BEEN AWHILE",
+    "artist": "eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=BEEN+AWHILE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/I%20heard%20there's%20a%20new%20King%20in%20town%20(Edit)%20(Cover).mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 17,
+    "title": "NONEXISTENT QWEEB",
+    "artist": "Bloodline Beats",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=QWEEB",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/nonexistentqweeb.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 18,
+    "title": "SHADOW KINGZ",
+    "artist": "HPH ft. eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/ff003c/ffffff?text=SHADOW+KINGZ",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/HPH_ft_eSKREEZe_Shadow-Kingz.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 19,
+    "title": "STOLE THE CROWN",
+    "artist": "E-SKREEZ-E",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=CROWN",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/%E2%86%92%20%5BE-SKREEZ-E%5D%20-%20(GOT_THE_CROWN)%20.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 20,
+    "title": "SNAKE IN THE GRASS",
+    "artist": "E-SKREEZ-E",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SNAKE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/E-SKREEZ-E%20-%20Mom's%20Vermouth%20-%20.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 21,
+    "title": "A2FGD",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=A2FGD",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/A2FGD.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 22,
+    "title": "WHEN ANGELS DIE",
+    "artist": "E-SKREEZ-E",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=ANGELS+DIE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/ESKREEZWalkAngelmastered.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 23,
+    "title": "GODS SENSE OF HUMOR",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=GODS+HUMOR",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/I'm%20uh%20let%20it%20do%20it's%20dance%2C%20let%20it%20do%20t.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 24,
+    "title": "A KEY 2 THE ZOO",
+    "artist": "S. P. G",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=ZOO+KEY",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/Hell%20no%20bitch%20nate%20g-funk%20o%20gooe%20Ritual%20(VIP%20MIX)%20-%20%7BS.%20P.%20G%7D%20(Remix)%20(1)%20(1)%20(1).mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 25,
+    "title": "GANGSTA GOO",
+    "artist": "GLCKSHMN ft. NateFrogg",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=GANGSTA+GOO",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/GLCKSHMN%20THIS%201%20%5BGANGSTA%20GOO%5Dleeper%20cells%20_%20forcing%20your%20Ascecooliinsi%20333.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 26,
+    "title": "01 // SHADOW KINGZ",
+    "artist": "HPH ft. eSKREEZe",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/ff003c/ffffff?text=OVERTHRONE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/Final/HPH_ft_eSKREEZe_Shadow-Kingz.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 27,
+    "title": "02 // TEND 53",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=TEND+53",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/Final/tend)%20(53).mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 28,
+    "title": "03 // JAHJKAHJAH",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=JAHJKAHJAH",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/88777%20JAHJKAHJAH.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 29,
+    "title": "04 // GLITCHCIPHER",
+    "artist": "Myseelium",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=GLITCHCIPHER",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/(M)24-bit_Myseelium%20-%20GLITCHCIPHER.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 30,
+    "title": "05 // KWIK TRIP DRIP",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=KWIK+TRIP",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/24-master-today-Midwest-snag-a-bag-Kwik-trip-drip--Re--2-.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 31,
+    "title": "06 // ANGEL ANGEL",
+    "artist": "Bloodline Beats",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=ANGEL",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/angel%20angel.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 32,
+    "title": "07 // CINEMATIC",
+    "artist": "E-SKREEZ-E",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=CINEMATIC",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/%E2%80%A0%5BM%5D%20Cinematic%20-%20E-SKREEZ-E%20.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 33,
+    "title": "08 // LIGHT THE BEACONS",
+    "artist": "E-SKREE-Z",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=BEACONS",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/E-SKREE-Z%20%E2%86%92%20Light_The_Beacons%20%5BThe%20Ascension%5D.mp3",
+    "isSpotlight": false
+  },
+  {
+    "id": 34,
+    "title": "09 // SNERG TROPOLOUS",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SNERG",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/Snerg%20tropolous.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 35,
+    "title": "10 // FIRING UP THE SKRIZZO",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/ff003c/ffffff?text=SKRIZZO",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/CONTENDER%20TRACKS/%E2%86%92%E2%86%90(mastered)24bit-Firing-up-the-Skrizzo-.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 36,
+    "title": "11 // 24-BLOODLINE",
+    "artist": "Bloodline Beats",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=BLOODLINE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/24-Bloodline.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 37,
+    "title": "12 // CYBORG MAGE",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=CYBORG+MAGE",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/Cyborg%20m__(muSis)____%20mage%20(1).wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 38,
+    "title": "13 // SLIDETHRU SLIMEGOO",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SLIMEGOO",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/slidethru%20slimegoo%204ot4%20set%20drop%20tend)%20(2).wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 39,
+    "title": "14 // SLIMEGOO TEND",
+    "artist": "Bloodline Beats",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SLIMEGOO+TEND",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/Slimegoo-%20%20tend).wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 40,
+    "title": "15 // VOX INSPO",
+    "artist": "AXCENSION",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=VOX+INSPO",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/Inspired%20by%20Vox_inspo.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 41,
+    "title": "16 // TRAGIC DARK MAGIC HABITS",
+    "artist": "Hollow Point Handshake",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=DARK+MAGIC",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/Tragic_Dark_Magic_Habits.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 42,
+    "title": "SUBNEURAL UNIT 39",
+    "artist": "PSYCHOACOUSTIC WEAPONRY",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=UNIT+39",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/_PSYCHOACOUSTIC_SUBNEURAL_SONIC_WEAPONRY_IMPLEMENTATIONS_UNITS/39.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 43,
+    "title": "TIE YOUR SHOES",
+    "artist": "PSYCHOACOUSTIC WEAPONRY",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=TIE+YOUR+SHOES",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/_PSYCHOACOUSTIC_SUBNEURAL_SONIC_WEAPONRY_IMPLEMENTATIONS_UNITS/tie%20your%20shoes%2072.1s%20Recording%20(Sep%2027%20%40%209_45%20AM)%20(Extend).wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 44,
+    "title": "JAHJKAHJAH (SUBNEURAL)",
+    "artist": "PSYCHOACOUSTIC WEAPONRY",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SUBNEURAL+JAH",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/_PSYCHOACOUSTIC_SUBNEURAL_SONIC_WEAPONRY_IMPLEMENTATIONS_UNITS/88777%20JAHJKAHJAH%20(1).wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 45,
+    "title": "NEW SOUND",
+    "artist": "PSYCHOACOUSTIC WEAPONRY",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=NEW+SOUND",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/_PSYCHOACOUSTIC_SUBNEURAL_SONIC_WEAPONRY_IMPLEMENTATIONS_UNITS/newsound.wav",
+    "isSpotlight": false
+  },
+  {
+    "id": 46,
+    "title": "SUBNEURAL IMPL 01",
+    "artist": "PSYCHOACOUSTIC WEAPONRY",
+    "duration": "--:--",
+    "art": "https://via.placeholder.com/300/121216/ff003c?text=SUBNEURAL+01",
+    "src": "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/_PSYCHOACOUSTIC_SUBNEURAL_SONIC_WEAPONRY_IMPLEMENTATIONS_UNITS/asdasdasdasdasdasdasdasdasdasd%20(1).wav",
+    "isSpotlight": false
+  }
+]

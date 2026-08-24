@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>•I|[E$Z]|I• | Master Portal</title>
+  <meta name="title" content="E-SKREEZ-E | Bloodline Beats | Infinium | HEXCENSION">
+  <meta name="theme-color" content="#010103">
+
+  <style>
+    :root {
+      --bg: #010103;
+      --card-bg: rgba(6, 6, 12, 0.92);
+      --card-hover: rgba(14, 14, 26, 0.98);
+      --border: rgba(255, 255, 255, 0.08);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.4);
+      --text: #f4f4f5;
+      --accent: #71717a;
+      --green: #00ff66;
+      --magenta: #ff0055;
+      --active-accent: #00f0ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Space Mono', monospace; }
+
+    body {
+      background-color: var(--bg); color: var(--text);
+      display: flex; justify-content: center; align-items: flex-start;
+      min-height: 100vh; padding: 32px 16px 170px 16px; position: relative; overflow-x: hidden;
+    }
+
+    body.terminal-glitch { filter: invert(1) hue-rotate(180deg); }
+
+    body::after {
+      content: " "; display: block; position: fixed;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+      z-index: 10; background-size: 100% 3px, 3px 100%; pointer-events: none;
+    }
+
+    #v7-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+
+    .container { width: 100%; max-width: 540px; text-align: center; z-index: 1; position: relative; }
+
+    .brand-header { margin-bottom: 24px; }
+    .header-top-bar { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 16px; }
+    
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--accent); border: 1px solid var(--border); padding: 6px 14px;
+      border-radius: 100px; background: rgba(4, 4, 8, 0.9); backdrop-filter: blur(12px);
+    }
+    
+    .status-dot { width: 6px; height: 6px; background-color: var(--green); border-radius: 50%; box-shadow: 0 0 10px var(--green); }
+    
+    .glitch-toggle-btn {
+      background: rgba(4, 4, 8, 0.9); border: 1px solid var(--border); color: var(--accent);
+      font-size: 0.65rem; letter-spacing: 0.15em; padding: 6px 10px; border-radius: 100px; cursor: pointer;
+    }
+    .glitch-toggle-btn:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px var(--cyan-glow); }
+
+    .brand-header h1 { font-size: 3.4rem; letter-spacing: -0.06em; text-transform: uppercase; font-weight: 900; color: #ffffff; line-height: 0.92; text-shadow: 0 0 30px var(--cyan-glow); }
+    .brand-header p { color: var(--accent); font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; margin-top: 10px; }
+
+    /* Sticky Footer Deck Engine */
+    .featured-player {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 540px;
+      z-index: 50;
+      background: rgba(6, 6, 12, 0.95);
+      border: 1px solid var(--active-accent);
+      border-radius: 14px;
+      padding: 14px 18px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 240, 255, 0.2);
+      text-align: left;
+      transition: all 0.3s ease;
+    }
+    .player-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .player-title { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--active-accent); font-weight: 700; }
+    .audio-status { font-size: 0.6rem; color: var(--magenta); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
+    
+    .track-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .track-name { font-size: 0.82rem; font-weight: 800; color: #fff; letter-spacing: 0.05em; text-transform: uppercase; }
+    .track-alias-tag { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); color: var(--active-accent); border: 1px solid var(--border); }
+
+    .custom-player-controls { display: flex; align-items: center; gap: 8px; }
+    .nav-btn, .play-btn { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); color: var(--text); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease; flex-shrink: 0; }
+    .nav-btn { width: 32px; height: 32px; font-size: 0.75rem; }
+    .nav-btn:hover { border-color: var(--active-accent); color: var(--active-accent); }
+    .play-btn { width: 40px; height: 40px; font-size: 0.9rem; border-color: var(--active-accent); color: var(--active-accent); background: rgba(0, 240, 255, 0.08); }
+    .play-btn:hover { background: var(--active-accent); color: #000; box-shadow: 0 0 20px var(--cyan-glow); }
+
+    .progress-container { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .seek-bar, .volume-bar { -webkit-appearance: none; appearance: none; background: rgba(255, 255, 255, 0.1); border-radius: 3px; outline: none; cursor: pointer; }
+    .seek-bar { width: 100%; height: 4px; }
+    .volume-bar { width: 100%; height: 4px; }
+    .seek-bar::-webkit-slider-thumb, .volume-bar::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; border-radius: 50%; background: var(--active-accent); cursor: pointer; }
+    .seek-bar::-webkit-slider-thumb { width: 10px; height: 10px; box-shadow: 0 0 8px var(--active-accent); }
+    .volume-bar::-webkit-slider-thumb { width: 8px; height: 8px; }
+    
+    .time-display { font-size: 0.58rem; color: var(--accent); letter-spacing: 0.1em; display: flex; justify-content: space-between; }
+    .volume-container { display: flex; align-items: center; width: 45px; }
+
+    /* Queue Dropdown */
+    .queue-toggle-bar { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .queue-btn { background: transparent; border: none; color: var(--accent); font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; cursor: pointer; }
+    .queue-btn:hover { color: var(--active-accent); }
+    .playlist-drawer { display: none; margin-top: 8px; flex-direction: column; gap: 4px; max-height: 120px; overflow-y: auto; }
+    .playlist-drawer.open { display: flex; }
+    .queue-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: rgba(0, 0, 0, 0.5); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 0.68rem; }
+    .queue-item:hover, .queue-item.active { border-color: var(--active-accent); background: rgba(0, 240, 255, 0.05); color: #fff; }
+
+    /* --- SECTION SWAPPER ARCHITECTURE --- */
+    .view-section { 
+      display: none; 
+      flex-direction: column; 
+      gap: 14px; 
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .view-section.active { display: flex; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hub-button { display: block; background: var(--card-bg); border: 1px solid var(--border); color: var(--text); padding: 22px 24px; border-radius: 14px; text-decoration: none; text-align: left; transition: all 0.25s ease; position: relative; overflow: hidden; backdrop-filter: blur(16px); cursor: pointer; }
+    .hub-button::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--cyan); opacity: 0; transition: opacity 0.25s ease; }
+    .hub-button:hover { border-color: var(--cyan); transform: translateY(-3px) scale(1.01); background: var(--card-hover); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.9), 0 0 30px var(--cyan-glow); }
+    .hub-button:hover::before { opacity: 1; }
+    .button-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .button-title { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.05em; text-transform: uppercase; color: #ffffff; }
+    .tag-badge { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 9px; border-radius: 4px; background: rgba(0, 240, 255, 0.1); color: var(--cyan); border: 1px solid rgba(0, 240, 255, 0.25); }
+    .hub-button .subtext { display: block; font-size: 0.78rem; color: var(--accent); font-weight: 400; line-height: 1.4; }
+
+    /* Inside Section Styling */
+    .section-card { background: var(--card-bg); border: 1px solid var(--cyan); border-radius: 16px; padding: 28px; text-align: left; box-shadow: 0 0 40px rgba(0, 240, 255, 0.1); }
+    .back-btn { background: transparent; border: 1px solid var(--border); color: var(--accent); padding: 8px 14px; border-radius: 8px; font-size: 0.65rem; letter-spacing: 0.15em; cursor: pointer; margin-bottom: 20px; transition: all 0.2s; display: inline-block; text-transform: uppercase; }
+    .back-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .section-title { font-size: 1.4rem; font-weight: 900; text-transform: uppercase; color: #fff; margin-bottom: 8px; }
+    .section-subtitle { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan); margin-bottom: 20px; }
+    .section-body { font-size: 0.82rem; color: #d4d4d8; line-height: 1.6; }
+    .section-body p { margin-bottom: 14px; }
+    .section-body ul { list-style: none; margin-bottom: 16px; }
+    .section-body ul li { padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; justify-content: space-between; }
+    .notice-box { background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.3); padding: 12px; border-radius: 8px; color: var(--cyan); font-size: 0.75rem; margin-top: 14px; font-weight: bold; }
+    .notice-box-alert { background: rgba(255, 0, 85, 0.08); border: 1px solid rgba(255, 0, 85, 0.3); padding: 12px; border-radius: 8px; color: #f43f5e; font-size: 0.75rem; margin-top: 10px; font-weight: bold; }
+    .contact-link-btn { display: inline-block; margin-top: 16px; background: rgba(0, 240, 255, 0.1); border: 1px solid var(--cyan); color: var(--cyan); text-decoration: none; padding: 12px 20px; border-radius: 8px; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; text-align: center; width: 100%; transition: all 0.2s ease; }
+    .contact-link-btn:hover { background: var(--cyan); color: #000; box-shadow: 0 0 20px var(--cyan-glow); }
+
+    footer { margin-top: 30px; font-size: 0.7rem; color: #3f3f46; letter-spacing: 0.15em; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+  <canvas id="v7-canvas"></canvas>
+
+  <div class="container">
+    <header class="brand-header">
+      <div class="header-top-bar">
+        <div class="status-badge"><span class="status-dot"></span> SYSTEM ONLINE // V7 PORTAL</div>
+        <button class="glitch-toggle-btn" id="glitchBtn">⚡ GLITCH</button>
+      </div>
+      <h1>E-SKREEZ-E</h1>
+      <p>Extraterrestrial Audio Architecture</p>
+    </header>
+
+    <!-- MAIN HUB VIEW -->
+    <div id="view-hub" class="view-section active">
+      <div class="hub-button" onclick="switchView('view-discography')">
+        <div class="button-header">
+          <span class="button-title">Master Discography</span>
+          <span class="tag-badge">Full Vault</span>
+        </div>
+        <span class="subtext">Direct plug-in to the slime pile and persona aliases</span>
+      </div>
+
+      <div class="hub-button" onclick="switchView('view-bloodline')">
+        <div class="button-header">
+          <span class="button-title">Bloodline Beats</span>
+          <span class="tag-badge">Storefront</span>
+        </div>
+        <span class="subtext">Unlimited non-exclusive leases ($50 flat) and exclusive rights ($500 power move).</span>
+      </div>
+
+      <a href="https://YOUR_CARRD_VAULT_URL.carrd.co" target="_blank" class="hub-button">
+        <div class="button-header">
+          <span class="button-title">The Secret Slime Vault</span>
+          <span class="tag-badge">VIP Vault</span>
+        </div>
+        <span class="subtext">Private portal for unreleased heat, works-in-progress, and vault drops</span>
+      </a>
+
+      <div class="hub-button" onclick="switchView('view-infinium')">
+        <div class="button-header">
+          <span class="button-title">Infinium Recordings</span>
+          <span class="tag-badge">Sound Sorcery</span>
+        </div>
+        <span class="subtext">Custom audio engineering, mixing, mastering, and executive production</span>
+      </div>
+
+      <div class="hub-button" onclick="switchView('view-hexcension')">
+        <div class="button-header">
+          <span class="button-title">HEXCENSION</span>
+          <span class="tag-badge">Cyber Sigils</span>
+        </div>
+        <span class="subtext">Pre-packaged sigil graphics paired with custom audio intent frequencies</span>
+      </div>
+      
+      <!-- Text Message Link -->
+      <a href="sms:+12345678900" class="hub-button">
+        <div class="button-header">
+          <span class="button-title">Hit My Line</span>
+          <span class="tag-badge">Text Me</span>
+        </div>
+        <span class="subtext">Direct text to the Skrizzo.</span>
+      </a>
+
+      <!-- Instagram Link -->
+      <a href="https://instagram.com/YOUR_IG" target="_blank" class="hub-button">
+        <div class="button-header">
+          <span class="button-title">Instagram</span>
+          <span class="tag-badge">Visuals</span>
+        </div>
+        <span class="subtext">Watch the madness unfold.</span>
+      </a>
+    </div>
+
+    <!-- BLOODLINE BEATS STORE VIEW -->
+    <div id="view-bloodline" class="view-section">
+      <div class="section-card">
+        <button class="back-btn" onclick="switchView('view-hub')">[ < RETURN TO HUB ]</button>
+        <div class="section-title">Bloodline Beats</div>
+        <div class="section-subtitle">Unregulated Underground Storefront</div>
+        <div class="section-body">
+          <p>Instant catalog access. Zero corporate gatekeepers. Secure your licensing directly through the sovereign portal architecture.</p>
+          <ul>
+            <li><span>Unlimited Non-Exclusive Lease</span> <strong>$50 Flat (Permanent License)</strong></li>
+            <li><span>Exclusive Rights Buyout</span> <strong>$500 (Full Master Ownership)</strong></li>
+          </ul>
+          <p><strong>NON-NEGOTIABLE BRAND RULE:</strong> All tracks acquired at these rates require the inclusion of the two words <strong>"Bloodline Beats"</strong> somewhere in the final production, beat selection, or vocal tag. This keeps the underground ecosystem active and your brand stamped permanently on every release.</p>
+          <div class="notice-box">
+            INFINIUM CROSS-PROMOTION: Don't drop a raw vocal over a heavy mix. Bundle your beat lease with a professional custom mix and master through Infinium Recordings to guarantee your vocal pocket hits hard and your brand tag sits clean.
+          </div>
+          <div class="notice-box-alert">
+            CRITICAL STEM POLICY: Audio trackout stems are strictly charged as a separate add-on fee upon request. They are NEVER bundled into standard leases.
+          </div>
+          <a href="mailto:alienrobotwizard@gmail.com?subject=Bloodline%20Beats%20Lease%20Inquiry" class="contact-link-btn">Initiate Lease / Exclusive Inquiry</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- DISCOGRAPHY VIEW -->
+    <div id="view-discography" class="view-section">
+      <div class="section-card">
+        <button class="back-btn" onclick="switchView('view-hub')">[ < RETURN TO HUB ]</button>
+        <div class="section-title">Master Discography</div>
+        <div class="section-subtitle">Persona Lineage</div>
+        <div class="section-body">
+          <ul>
+            <li><span>E-SKREEZ-E</span> <strong>Foundational / Alien Beats</strong></li>
+            <li><span>Glitch Cipher</span> <strong>Experimental Sound Design</strong></li>
+            <li><span>Glock Shaman</span> <strong>Trauma-Trap / Heavy Bass</strong></li>
+            <li><span>Skrizzo</span> <strong>Executive Production</strong></li>
+          </ul>
+          <a href="YOUR_DISCOGRAPHY_STREAMING_URL" target="_blank" class="contact-link-btn">Stream Master Vault</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFINIUM VIEW -->
+    <div id="view-infinium" class="view-section">
+      <div class="section-card">
+        <button class="back-btn" onclick="switchView('view-hub')">[ < RETURN TO HUB ]</button>
+        <div class="section-title">Infinium Recordings</div>
+        <div class="section-subtitle">Precision Sound Engineering</div>
+        <div class="section-body">
+          <p>God-tier sound architecture, multi-track mixing, and mastering engineered to slice through standard commercial noise.</p>
+          <div class="notice-box-alert">CRITICAL STEM POLICY: Audio trackout stems are strictly charged as a separate add-on fee upon request. They are NEVER bundled into basic leases.</div>
+          <a href="mailto:alienrobotwizard@gmail.com" class="contact-link-btn">Initiate Engineering Inquiry</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEXCENSION VIEW -->
+    <div id="view-hexcension" class="view-section">
+      <div class="section-card">
+        <button class="back-btn" onclick="switchView('view-hub')">[ < RETURN TO HUB ]</button>
+        <div class="section-title">HEXCENSION</div>
+        <div class="section-subtitle">Cyber Sigils & Intent Frequencies</div>
+        <div class="section-body">
+          <p>Pre-packaged cybernetic sigil artifacts synthesized with direct custom audio frequency resonance packages. Designed for defense, focus, and targeted intent.</p>
+          <a href="mailto:alienrobotwizard@gmail.com?subject=HEXCENSION%20Artifact%20Inquiry" class="contact-link-btn">Request Artifact Inquiries</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>&copy; 2026 E-SKREEZ-E. Bloodline Beats. Infinium. HEXCENSION.</footer>
+  </div>
+
+  <!-- STICKY FOOTER AUDIO DECK -->
+  <div class="featured-player" id="playerContainer">
+    <div class="player-header">
+      <span class="player-title" id="playerDeckTag">▶ STICKY VAULT DECK</span>
+      <span class="audio-status" id="audioStatus">V7 STANDBY</span>
+    </div>
+
+    <div class="track-meta">
+      <span class="track-name" id="trackNameDisplay">TRACK 01 LOADED</span>
+      <span class="track-alias-tag" id="trackAliasDisplay">PCLOUD VAULT</span>
+    </div>
+
+    <audio id="mainAudio" preload="metadata"></audio>
+
+    <div class="custom-player-controls">
+      <button class="nav-btn" id="prevBtn">⏮</button>
+      <button class="play-btn" id="playBtn">▶</button>
+      <button class="nav-btn" id="nextBtn">⏭</button>
+      <div class="progress-container">
+        <input type="range" class="seek-bar" id="seekBar" value="0" min="0" max="100" step="0.1">
+        <div class="time-display"><span id="currentTime">0:00</span><span id="durationTime">0:00</span></div>
+      </div>
+      <div class="volume-container">
+        <input type="range" class="volume-bar" id="volumeBar" value="100" min="0" max="100" step="1">
+      </div>
+    </div>
+
+    <div class="queue-toggle-bar">
+      <button class="queue-btn" id="queueToggleBtn">[ VIEW QUEUE // 3 TRACKS ]</button>
+      <span style="font-size:0.55rem; color:var(--accent);">AUTO-NEXT ON</span>
+    </div>
+
+    <div class="playlist-drawer" id="playlistDrawer"></div>
+  </div>
+
+  <script>
+    /* Section Swapper Logic */
+    function switchView(viewId) {
+      document.querySelectorAll('.view-section').forEach(section => {
+        section.classList.remove('active');
+      });
+      document.getElementById(viewId).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* Playlist Array (pCloud Direct Links) */
+    const playlist = [
+      { title: "TRACK 01 // OVERTHRONE", alias: "SKRIZZO", color: "#00f0ff", src: "https://your-pcloud-direct-link-1.mp3" },
+      { title: "TRACK 02 // ALIEN TRAP", alias: "E-SKREEZ-E", color: "#00ff66", src: "https://your-pcloud-direct-link-2.mp3" },
+      { title: "TRACK 03 // TRAUMA SIGNAL", alias: "GLOCK SHAMAN", color: "#a855f7", src: "https://your-pcloud-direct-link-3.mp3" }
+    ];
+
+    let currentTrackIndex = 0;
+    const audio = document.getElementById('mainAudio');
+    const playBtn = document.getElementById('playBtn');
+    const seekBar = document.getElementById('seekBar');
+    const volumeBar = document.getElementById('volumeBar');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationTimeEl = document.getElementById('durationTime');
+    const statusText = document.getElementById('audioStatus');
+    const trackNameDisplay = document.getElementById('trackNameDisplay');
+    const trackAliasDisplay = document.getElementById('trackAliasDisplay');
+    const playlistDrawer = document.getElementById('playlistDrawer');
+
+    let audioCtx, analyser, source, dataArray, visualizerActive = false, activeColor = playlist[0].color;
+
+    function formatTime(s) {
+      if (isNaN(s) || !isFinite(s)) return '0:00';
+      const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+      return `${m}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    function buildPlaylistUI() {
+      playlistDrawer.innerHTML = '';
+      playlist.forEach((track, i) => {
+        const item = document.createElement('div');
+        item.className = `queue-item ${i === currentTrackIndex ? 'active' : ''}`;
+        item.innerHTML = `<span>${track.title}</span><span style="color:${track.color}; font-size:0.55rem;">${track.alias}</span>`;
+        item.onclick = () => loadAndPlayTrack(i);
+        playlistDrawer.appendChild(item);
+      });
+    }
+
+    function loadTrack(i) {
+      currentTrackIndex = i; const track = playlist[i];
+      audio.src = track.src; trackNameDisplay.innerText = track.title;
+      trackAliasDisplay.innerText = track.alias; trackAliasDisplay.style.color = track.color;
+      activeColor = track.color; document.documentElement.style.setProperty('--active-accent', track.color);
+      buildPlaylistUI();
+    }
+
+    function loadAndPlayTrack(i) { loadTrack(i); initAudio(); audio.play().catch(()=>{}); }
+
+    function initAudio() {
+      if (!audioCtx) {
+        try {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          analyser = audioCtx.createAnalyser(); source = audioCtx.createMediaElementSource(audio);
+          source.connect(analyser); analyser.connect(audioCtx.destination); analyser.fftSize = 64;
+          dataArray = new Uint8Array(analyser.frequencyBinCount); visualizerActive = true;
+        } catch(e) {}
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    playBtn.addEventListener('click', () => { initAudio(); audio.paused ? audio.play().catch(()=>{}) : audio.pause(); });
+    document.getElementById('prevBtn').addEventListener('click', () => loadAndPlayTrack((currentTrackIndex - 1 + playlist.length) % playlist.length));
+    document.getElementById('nextBtn').addEventListener('click', () => loadAndPlayTrack((currentTrackIndex + 1) % playlist.length));
+    audio.addEventListener('ended', () => loadAndPlayTrack((currentTrackIndex + 1) % playlist.length));
+    
+    audio.addEventListener('play', () => { playBtn.innerText = '❚❚'; statusText.innerText = "STREAMING LIVE"; statusText.style.color = "#00ff66"; });
+    audio.addEventListener('pause', () => { playBtn.innerText = '▶'; statusText.innerText = "STANDBY"; statusText.style.color = "#ff0055"; });
+    audio.addEventListener('timeupdate', () => { if(audio.duration){ seekBar.value = (audio.currentTime/audio.duration)*100; currentTimeEl.innerText = formatTime(audio.currentTime); durationTimeEl.innerText = formatTime(audio.duration); }});
+    seekBar.addEventListener('input', () => { if(audio.duration) audio.currentTime = (seekBar.value/100)*audio.duration; });
+    volumeBar.addEventListener('input', () => audio.volume = volumeBar.value / 100);
+    document.getElementById('queueToggleBtn').addEventListener('click', () => playlistDrawer.classList.toggle('open'));
+    
+    document.getElementById('glitchBtn').addEventListener('click', () => document.body.classList.toggle('terminal-glitch'));
+
+    /* Canvas Engine */
+    const canvas = document.getElementById('v7-canvas'), ctx = canvas.getContext('2d');
+    let width, height, nodes = [];
+    function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+    window.addEventListener('resize', resize); resize();
+
+    for (let i = 0; i < 49; i++) nodes.push({ x: Math.random()*width, y: Math.random()*height, vx: (Math.random()-0.5)*0.7, vy: (Math.random()-0.5)*0.7, r: Math.random()*2+0.5 });
+
+    function render() {
+      ctx.clearRect(0, 0, width, height); let intensity = 0;
+      if (visualizerActive && analyser && !audio.paused) {
+        analyser.getByteFrequencyData(dataArray);
+        intensity = dataArray.reduce((a,b)=>a+b)/dataArray.length;
+      }
+      ctx.fillStyle = activeColor; ctx.strokeStyle = activeColor;
+      for (let i = 0; i < nodes.length; i++) {
+        let p = nodes[i]; p.x += p.vx*(1+intensity/80); p.y += p.vy*(1+intensity/80);
+        if (p.x<0) p.x=width; if (p.x>width) p.x=0; if (p.y<0) p.y=height; if (p.y>height) p.y=0;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+        for (let j = i+1; j < nodes.length; j++) {
+          let p2 = nodes[j], dist = Math.hypot(p.x-p2.x, p.y-p2.y);
+          if (dist < 130) { ctx.beginPath(); ctx.globalAlpha = (1-dist/130)*(0.1+intensity/300); ctx.moveTo(p.x, p.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); ctx.globalAlpha = 1.0; }
+        }
+      }
+      requestAnimationFrame(render);
+    }
+    loadTrack(0); render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOLLOW POINT HANDSHAKE // INFINIUM TERMINAL</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Space+Mono&family=Share+Tech+Mono&display=swap');
+        body { background: #000; margin: 0; font-family: 'Space Mono', monospace; color: #fff; overflow-x: hidden; }
+        .font-sync { font-family: 'Syncopate', sans-serif; text-transform: uppercase; }
+        .analog-scanlines { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); background-size: 100% 4px, 4px 100%; pointer-events: none; z-index: 10001; opacity: 0.4; }
+        .film-grain { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://upload.wikimedia.org/wikipedia/commons/7/76/1k_Grain.jpg'); opacity: 0.03; pointer-events: none; z-index: 10002; mix-blend-mode: overlay; }
+        .vignette { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.85) 100%); pointer-events: none; z-index: 3; }
+        .slime-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% -30%, rgba(0, 255, 102, 0.08) 0%, transparent 65%), radial-gradient(circle at 85% 90%, rgba(0, 153, 255, 0.04) 0%, transparent 55%); pointer-events: none; z-index: 1; }
+        .glass-effect { background: rgba(5, 5, 5, 0.88) !important; backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(0, 255, 65, 0.15); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.9); }
+        .slime-border { border-bottom: 3px solid #00ff41 !important; }
+        .terminal-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 10000; border-bottom: 2px solid #00ff41; padding: 15px 0; background: rgba(0,0,0,0.91); }
+        .header-top-row { display: flex; justify-content: space-between; align-items: center; padding: 0 40px; }
+        .hud-command-center { display: flex; gap: 20px; align-items: center; }
+        .glitch { font-size: clamp(14px, 3.5vw, 24px); text-shadow: 3px 0 #ff003c, -3px 0 #00ff41; margin: 0; letter-spacing: 3px; }
+        .slime-btn-infinium { background: #00ff41; color: #000; border: none; font-family: 'Syncopate'; font-size: 10px; padding: 14px 28px; font-weight: bold; cursor: pointer; clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%); transition: 0.3s; }
+        .slime-btn-infinium:hover { background: #fff; box-shadow: 0 0 30px #00ff41; transform: scale(1.05); }
+        .hud-btn-mini { background: transparent; color: #ff003c; border: 1px solid #ff003c; font-size: 8px; padding: 6px 12px; cursor: pointer; margin-right: 4px; }
+        .nav-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; }
+        .nav-btn { font-size: 9px; color: #aaa; text-decoration: none; border: 1px solid #222; padding: 8px 14px; }
+        .nav-btn:hover { color: #00ff41; border-color: #00ff41; background: rgba(0, 255, 65, 0.05); }
+        .header-buffer { height: 200px; }
+        .terminal-main { padding: 0 40px 150px; max-width: 1600px; margin: 0 auto; position: relative; z-index: 5; }
+        .section-header { font-size: 20px; color: #00ff41; border-left: 8px solid #ff003c; padding-left: 20px; margin: 80px 0 40px; letter-spacing: 5px; }
+        .layout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; }
+        .infinium-mainframe-embed { width: 100%; background: #020202 !important; border: 1px solid #0d2916; padding: 30px; box-sizing: border-box; font-family: 'Share Tech Mono', monospace; color: #00ff66; }
+        .hud-interface-sub { display: flex; justify-content: space-between; font-size: 11px; border-bottom: 1px solid #11381e; padding-bottom: 12px; }
+        .title-container { padding: 35px 0 20px 0; text-align: center; }
+        .omega-text { font-size: 46px; font-weight: 900; letter-spacing: 12px; color: #ffffff; margin: 0; text-shadow: -3px 0 #00ff66, 3px 0 #ff0044; }
+        .sub-status { font-size: 9px; letter-spacing: 4px; opacity: 0.5; color: #0099ff; }
+        .spectrum-container { display: flex; justify-content: center; align-items: flex-end; height: 120px; gap: 4px; border-bottom: 1px dashed #123d21; }
+        .fft-bar { flex: 1; background: linear-gradient(to top, #00ff66 60%, #ff0044 100%); height: 5px; }
+        .audio-deck { display: flex; justify-content: center; padding: 20px 0; }
+        .binary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+        .grid-cell { background: rgba(3, 15, 7, 0.7); border: 1px solid #0f361c; padding: 10px; font-size: 10px; text-align: center; }
+        .persona-card { display: flex; flex-direction: column; background: #050505; border: 1px solid #222; }
+        .p-image { width: 100%; aspect-ratio: 1; background-size: cover; background-position: center; }
+        .p-details { padding: 20px; }
+        .p-title { font-size: 18px; margin: 0; color: #fff; }
+        .video-container { aspect-ratio: 16/9; background: #000; }
+        .video-container video { width: 100%; height: 100%; }
+        .operational-footer { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 10005; border-top: 2px solid #00ff41; padding: 12px 0; background: rgba(0,0,0,0.96) !important; }
+        .footer-layout { display: flex; align-items: center; justify-content: space-between; padding: 0 40px; }
+        .footer-tag { font-size: 10px; color: #00ff41; }
+        .scrolling-intel { font-size: 11px; color: #fff; flex-grow: 1; padding-left: 20px; transition: opacity 0.5s; }
+        .footer-clock { font-size: 11px; color: #00ff41; }
+        .red-blinker { width: 8px; height: 8px; background: #ff003c; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #ff003c; }
+        .status-label { font-size: 9px; color: #00ff41; margin-left: 8px; }
+        audio { width: 100%; height: 32px; filter: invert(1) hue-rotate(85deg); }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="dotsmoat-terminal-omega">
+<div class="analog-scanlines"></div>
+<div class="film-grain"></div>
+<div class="slime-layer"></div>
+<div class="vignette"></div>
+
+<header class="terminal-header glass-effect">
+<div class="header-top-row">
+<div class="identity-unit">
+<h1 class="font-sync glitch" data-text="Hollow Point Handshake">Hollow Point Handshake</h1>
+<div class="live-status">
+<span class="red-blinker"></span>
+<span class="status-label">WARNING: UNREGULATED PSYCHOACOUSTICS [Hz] ACTIVE</span>
+</div>
+</div>
+<div class="hud-command-center">
+<div class="signal-mods">
+<button class="hud-btn-mini">[ LEGAL ]</button>
+<button class="hud-btn-mini">[ INCREASE +1 ]</button>
+</div>
+<button class="slime-btn-infinium" onclick="window.open('http://signal.bloodlinebeats.com', '_blank')">24/7 BRDCST</button>
+</div>
+</div>
+<nav class="nav-links">
+<a href="#visuals" class="nav-btn">[ EYE-GOO ]</a>
+<a href="#analyzer-deck" class="nav-btn">[ 📊 HARDWARE_FFT ]</a>
+<a href="#roster" class="nav-btn">[ ACTIVE_AGENTS ]</a>
+<a href="#drops" class="nav-btn">[ 🫟 ]</a>
+<a href="#showcase" class="nav-btn">[ NEW_GOO ]</a>
+</nav>
+</header>
+
+<div class="header-buffer"></div>
+
+<main class="terminal-main">
+<h2 id="visuals" class="section-header font-sync">🫵🏼👁️🫟👁️👈🏼</h2>
+<div class="layout-grid">
+<div class="video-container glass-effect">
+<video controls><source src="https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/alien%20robot%20wizard%20page/Specterr_720p_mad%20hatter%20-%20Dr.mp4" type="video/mp4"></video>
+</div>
+</div>
+
+<h2 id="analyzer-deck" class="section-header font-sync">🦠🫴🏼💥🤏🏼</h2>
+<div class="infinium-mainframe-embed glass-effect">
+<div class="hud-interface-sub">
+<div class="sys-node"><span class="alert-beacon"></span>council directives</div>
+<div class="dsp-matrix">[WARNING: HPH NOT RESPONSIBLE FOR UNDESIRED EFFECTS. BY LISTENING TO THESE SUB-NEURAL FREQUENCIES YOU AGREE TO THIS VIA CONSCIOUS DECLARATION]</div>
+</div>
+<div class="title-container">
+<h1 class="omega-text" data-text="STATIC HARVEST">STATIC HARVEST</h1>
+<div class="sub-status">QUANTUM_SUB-GOO: ACTIVE</div>
+</div>
+<div class="spectrum-container" id="fftSpectrum"></div>
+<div class="audio-deck">
+<audio id="rawSignal" controls crossorigin="anonymous" src="https://187.124.232.20/listen/hollow_point_handshake/radio.mp3"></audio>
+</div>
+<div class="binary-grid" id="binaryGrid"></div>
+</div>
+
+<h2 id="roster" class="section-header font-sync">PERSONA_DOSSIERS // THE_COLLECTIVE</h2>
+<div class="layout-grid">
+<div class="persona-card glass-effect slime-border">
+<div class="p-image" style="background-image: url('https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/alien%20robot%20wizard%20page/retouch_2026040606554246.png');"></div>
+<div class="p-details"><h3 class="font-sync p-title">E-SKREEZ-E</h3><audio controls><source src="" type="audio/mpeg"></audio></div>
+</div>
+<div class="persona-card glass-effect slime-border">
+<div class="p-image" style="background-image: url('');"></div>
+<div class="p-details"><h3 class="font-sync p-title">SKRIZZO</h3><audio controls><source src="" type="audio/mpeg"></audio></div>
+</div>
+<div class="persona-card glass-effect slime-border">
+<div class="p-image" style="background-image: url('');"></div>
+<div class="p-details"><h3 class="font-sync p-title">IMANI MYSTIQUE</h3><audio controls><source src="" type="audio/mpeg"></audio></div>
+</div>
+</div>
+</main>
+
+<footer class="glass-effect operational-footer">
+<div class="footer-layout">
+<div class="font-sync footer-tag">[ INTEL_SIGNAL ] >></div>
+<div id="live-intel-feed" class="scrolling-intel">LINKING TO MOTHERSHIP...</div>
+<div class="footer-clock font-sync" id="matrixClock">SYS_TIME::00:00:00:000</div>
+</div>
+</footer>
+</div>
+
+<script>
+(function() {
+const logs = ['STATIC_HRVST', '180_BPM', 'SLIME_GOO', 'AXCENSION', 'INFINIUM', '7.1.4_ATMOS', 'PSYCHOACOUSTIC', 'MUTATION', 'LUFS_LOCK'];
+const spec = document.getElementById('fftSpectrum');
+const bars = [];
+for (let i = 0; i < 30; i++) {
+const b = document.createElement('div'); b.className = 'fft-bar'; spec.appendChild(b); bars.push(b);
+}
+const grid = document.getElementById('binaryGrid');
+for (let i = 0; i < 12; i++) {
+const c = document.createElement('div'); c.className = 'grid-cell';
+c.innerText = logs[Math.floor(Math.random() * logs.length)]; grid.appendChild(c);
+}
+const sig = document.getElementById('rawSignal');
+let actx, ana, fbc;
+sig.addEventListener('play', () => {
+if (!actx) {
+actx = new (window.AudioContext || window.webkitAudioContext)();
+const src = actx.createMediaElementSource(sig); ana = actx.createAnalyser();
+src.connect(ana); ana.connect(actx.destination); ana.fftSize = 64;
+fbc = new Uint8Array(ana.frequencyBinCount);
+(function loop() {
+requestAnimationFrame(loop); ana.getByteFrequencyData(fbc);
+for (let i = 0; i < 30; i++) { bHeight = (fbc[i] || 0) / 255 * 100; bars[i].style.height = Math.max(5, bHeight) + '%'; }
+})();
+}
+});
+setInterval(() => {
+document.getElementById('matrixClock').innerText = 'SYS_TIME::' + new Date().toISOString().slice(11, 23);
+}, 40);
+const feed = document.getElementById('live-intel-feed');
+let idx = 0; const upd = ["ACCESSING AKASHIC VAULT...", "SYNAPSE SYSTEM RUNNING...", "PREPING STATIC HARVEST DETONATION 05.20.26"];
+setInterval(() => { feed.style.opacity = 0; setTimeout(() => { feed.innerHTML = upd[idx]; feed.style.opacity = 1; idx = (idx + 1) % upd.length; }, 500); }, 5000);
+})();
+</script>
+</body>
+</html>
+    

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLOODLINE BEATS // INFINIUM RECORDINGS</title>
+    <style>
+        :root {
+            --canvas: #050505;
+            --platinum: #e5e4e2;
+            --gold: #d4af37;
+            --blood: #8b0000;
+            --blood-active: #b20000;
+            --border-dim: rgba(229, 228, 226, 0.15);
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --scanline-color: rgba(255, 255, 255, 0.03);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--canvas); }
+        ::-webkit-scrollbar-thumb { background: var(--blood); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--blood-active); }
+
+        body {
+            background-color: var(--canvas);
+            color: var(--platinum);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            padding-top: 100px; 
+            padding-bottom: 100px; 
+            overflow-x: hidden;
+        }
+
+        /* CRT SCANLINE OVERLAY */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 4px, 6px 100%;
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .fortress-container {
+            max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem 1.5rem;
+            position: relative; z-index: 2;
+        }
+
+        /* 1. STICKY HEADER */
+        .throne-room-sticky {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 1000;
+            background-color: rgba(5, 5, 5, 0.85); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .brand-wrapper { display: flex; align-items: center; gap: 1.25rem; }
+        .brand-logo { height: 50px; width: auto; filter: drop-shadow(0 0 10px rgba(139, 0, 0, 0.6)); }
+        
+        .throne-brand {
+            font-size: 1.8rem; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase;
+            color: var(--platinum); line-height: 1; text-shadow: 0 0 15px rgba(229, 228, 226, 0.3);
+        }
+        .throne-brand span { color: var(--gold); }
+        
+        .throne-sub {
+            font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.12em;
+            color: var(--platinum); opacity: 0.75; text-transform: uppercase; margin-top: 0.3rem;
+        }
+
+        .cart-toggle-btn {
+            background: transparent; border: 1px solid var(--gold); color: var(--gold);
+            padding: 0.5rem 1rem; font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer;
+            text-transform: uppercase; transition: 0.2s; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .cart-toggle-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); }
+        .cart-count { background: var(--blood); color: #fff; padding: 0.1rem 0.4rem; border-radius: 50%; font-size: 0.7rem; }
+
+        /* CINEMATIC HERO VIDEO BACKGROUND */
+        .hero-video-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 550px;
+            overflow: hidden; z-index: 0;
+        }
+        .hero-video-container video { width: 100%; height: 100%; object-fit: cover; opacity: 0.35; filter: contrast(1.2) grayscale(0.2); }
+        .hero-video-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(5,5,5,0.1) 0%, rgba(5,5,5,1) 100%); }
+
+        .section-header {
+            font-family: var(--font-mono); font-size: 1.2rem; letter-spacing: 0.1em; color: var(--platinum);
+            text-transform: uppercase; border-left: 4px solid var(--gold); padding-left: 0.75rem; margin-bottom: 1.5rem;
+        }
+
+        /* VALUE PROPOSITION HERO BANNER */
+        .selling-point-banner {
+            background: rgba(8, 8, 8, 0.7); backdrop-filter: blur(5px);
+            border: 1px solid rgba(229, 228, 226, 0.1); padding: 2.5rem; margin-top: 2rem; margin-bottom: 4rem;
+            display: grid; grid-template-columns: 1fr 2fr; gap: 2.5rem; align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        .banner-img-container img { width: 100%; height: auto; border: 1px solid var(--border-dim); box-shadow: 0 0 25px rgba(212, 175, 55, 0.15); }
+        .banner-text h3 { font-family: var(--font-mono); font-size: 1.5rem; color: var(--gold); text-transform: uppercase; margin-bottom: 1rem; letter-spacing: 0.05em; text-shadow: 0 0 10px rgba(212, 175, 55, 0.3); }
+        .banner-text p { font-size: 1rem; color: var(--platinum); opacity: 0.9; margin-bottom: 1.5rem; }
+        .banner-highlights { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-family: var(--font-mono); font-size: 0.85rem; color: var(--platinum); }
+        .banner-highlights div { background: rgba(3, 3, 3, 0.8); padding: 0.75rem 1rem; border-left: 2px solid var(--blood); transition: all 0.3s ease; }
+        .banner-highlights div:hover { background: #0a0a0a; border-color: var(--gold); transform: translateX(5px); }
+
+        /* PRICING PROTOCOLS */
+        .pricing-vault { position: relative; z-index: 2; margin-bottom: 4rem; }
+        .pricing-board { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .tier-card { background-color: #080808; border: 1px solid var(--border-dim); padding: 2.5rem; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .tier-card:hover { transform: translateY(-5px); }
+        .tier-card.lease { border-top: 4px solid var(--gold); }
+        .tier-card.lease:hover { box-shadow: 0 15px 30px rgba(212, 175, 55, 0.1); }
+        .tier-card.exclusive { border-top: 4px solid var(--blood); }
+        .tier-card.exclusive:hover { box-shadow: 0 15px 30px rgba(139, 0, 0, 0.15); }
+        .tier-header { font-family: var(--font-mono); display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1.5rem; }
+        .tier-title { font-size: 1.3rem; font-weight: 700; text-transform: uppercase; }
+        .tier-price { font-size: 2.5rem; font-weight: 900; }
+        .lease .tier-price { color: var(--gold); }
+        .exclusive .tier-price { color: var(--blood); text-shadow: 0 0 15px rgba(139, 0, 0, 0.4); }
+        .tier-features { list-style: none; font-size: 0.9rem; color: var(--platinum); margin-bottom: 2rem; }
+        .tier-features li { padding: 0.5rem 0; border-bottom: 1px solid rgba(229, 228, 226, 0.05); display: flex; align-items: center; gap: 0.75rem; }
+        .tier-features li::before { content: "►"; font-size: 0.7rem; }
+        .lease .tier-features li::before { color: var(--gold); }
+        .exclusive .tier-features li::before { color: var(--blood); }
+        .credit-clause { font-family: var(--font-mono); font-size: 0.75rem; background-color: #030303; border: 1px solid rgba(229, 228, 226, 0.1); padding: 1rem; color: var(--platinum); opacity: 0.8; }
+
+        /* CATALOG GRID */
+        .outbound-vault { margin-bottom: 5rem; position: relative; z-index: 2; }
+        .vault-grid { display: flex; flex-direction: column; gap: 1.25rem; }
+        .track-row { background-color: #0a0a0a; border: 1px solid var(--border-dim); padding: 1.25rem 1.5rem; display: grid; grid-template-columns: 2fr 1fr 2.5fr; align-items: center; gap: 1.5rem; transition: all 0.2s ease; }
+        .track-row:hover { border-color: rgba(139, 0, 0, 0.5); background-color: #0c0505; box-shadow: inset 0 0 20px rgba(139, 0, 0, 0.1); }
+        .track-row.is-playing { border-color: var(--blood); background-color: #120505; box-shadow: inset 0 0 30px rgba(139, 0, 0, 0.2); }
+        .track-info { display: flex; flex-direction: column; }
+        .track-title { font-family: var(--font-mono); font-size: 1.1rem; font-weight: 700; color: var(--platinum); }
+        .track-meta { font-size: 0.8rem; color: var(--platinum); opacity: 0.6; margin-top: 0.3rem; text-transform: uppercase; }
+        .play-row-btn { background-color: transparent; border: 1px solid var(--border-dim); color: var(--platinum); padding: 0.7rem 1.2rem; font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; text-transform: uppercase; transition: 0.2s; }
+        .play-row-btn:hover { border-color: var(--gold); color: var(--gold); }
+        .track-actions { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+
+        /* HARDWARE TOGGLE SWITCH */
+        .stem-addon-wrapper { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--platinum); user-select: none; margin-right: 0.5rem; }
+        .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #030303; border: 1px solid var(--border-dim); transition: .3s; border-radius: 2px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px; background-color: var(--platinum); transition: .3s; border-radius: 2px; }
+        input:checked + .slider { background-color: var(--blood); border-color: var(--blood); box-shadow: 0 0 10px rgba(139, 0, 0, 0.5); }
+        input:checked + .slider:before { transform: translateX(22px); background-color: #fff; }
+
+        /* GLITCH HOVER BUTTONS */
+        .btn { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; padding: 0.75rem 1.2rem; border: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s ease; white-space: nowrap; position: relative; overflow: hidden; }
+        .btn-lease { background-color: var(--gold); color: #000; }
+        .btn-lease:hover { background-color: #edd167; box-shadow: 0 0 15px rgba(212, 175, 55, 0.5); transform: scale(1.02); }
+        
+        .btn-buyout { background-color: var(--blood); color: var(--platinum); }
+        .btn-buyout:hover { background-color: var(--blood-active); box-shadow: 0 0 15px rgba(139, 0, 0, 0.6); transform: scale(1.02); animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite; }
+        
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); text-shadow: none; }
+            20% { transform: skew(-10deg); text-shadow: 2px 0 blue, -2px 0 red; }
+            40% { transform: skew(10deg); text-shadow: -2px 0 blue, 2px 0 red; }
+            60% { transform: skew(-5deg); text-shadow: 1px 0 blue, -1px 0 red; }
+            80% { transform: skew(5deg); text-shadow: -1px 0 blue, 1px 0 red; }
+            100% { transform: skew(0deg); text-shadow: none; }
+        }
+
+        /* ACQUISITION TERMINAL */
+        .acquisition-terminal { background-color: #080808; border: 1px solid rgba(139, 0, 0, 0.3); padding: 3rem; position: relative; overflow: hidden; }
+        .terminal-bg-crown { position: absolute; right: -5%; top: -10%; height: 120%; opacity: 0.03; pointer-events: none; filter: grayscale(1); }
+        .terminal-header-text { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; color: var(--platinum); text-transform: uppercase; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-dim); padding-bottom: 1rem; }
+        .terminal-form { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; position: relative; z-index: 2; }
+        .form-group { display: flex; flex-direction: column; gap: 0.6rem; }
+        .form-group.full-width { grid-column: span 2; }
+        label { font-family: var(--font-mono); font-size: 0.8rem; color: var(--platinum); text-transform: uppercase; opacity: 0.8; letter-spacing: 0.05em; }
+        input, select, textarea { background-color: #030303; border: 1px solid var(--border-dim); color: var(--platinum); padding: 1rem; font-family: var(--font-sans); font-size: 0.95rem; outline: none; transition: 0.2s; }
+        input:focus, select:focus, textarea:focus { border-color: var(--blood); box-shadow: 0 0 10px rgba(139,0,0,0.2); }
+        select { appearance: none; background-image: url("data:image/svg+xml;utf8,<svg fill='%23e5e4e2' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>"); background-repeat: no-repeat; background-position: right 0.7rem center; }
+        textarea { resize: vertical; min-height: 120px; }
+        .btn-submit { grid-column: span 2; background-color: var(--blood); color: var(--platinum); font-size: 1.1rem; padding: 1.25rem; letter-spacing: 0.1em; }
+        .btn-submit:hover { background-color: var(--blood-active); box-shadow: 0 0 25px rgba(139, 0, 0, 0.7); }
+
+        /* 2. STICKY FOOTER AUDIO PLAYER WITH VISUALIZER */
+        .sticky-audio-terminal {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 90px;
+            background-color: #030303; border-top: 2px solid var(--blood); z-index: 1000;
+            display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; padding: 0 2.5rem;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.9);
+        }
+        #audio-visualizer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; opacity: 0.15; pointer-events: none;
+        }
+        .now-playing-meta { display: flex; flex-direction: column; overflow: hidden; z-index: 1; }
+        .now-playing-title { font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: var(--gold); white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+        .now-playing-sub { font-size: 0.8rem; color: var(--platinum); opacity: 0.6; text-transform: uppercase; margin-top: 0.2rem;}
+        
+        .player-center-controls { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; z-index: 1; }
+        .transport-btns { display: flex; align-items: center; gap: 1.5rem; }
+        .transport-btn { background: none; border: none; color: var(--platinum); cursor: pointer; display: flex; transition: 0.2s;}
+        .transport-btn:hover { color: var(--gold); transform: scale(1.1); }
+        .transport-btn-main { background: var(--blood); color: #fff; width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(139, 0, 0, 0.6); transition: 0.2s; }
+        .transport-btn-main:hover { background: var(--blood-active); box-shadow: 0 0 25px rgba(139, 0, 0, 0.8); transform: scale(1.05); }
+        
+        .progress-bar-container { width: 100%; max-width: 600px; height: 6px; background: rgba(229, 228, 226, 0.1); cursor: pointer; position: relative; border-radius: 3px; overflow: hidden;}
+        .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--blood), #ff1a1a); width: 0%; transition: width 0.1s linear; box-shadow: 0 0 10px rgba(255, 0, 0, 0.5); }
+
+        .terminal-branding { text-align: right; font-family: var(--font-mono); font-size: 0.75rem; color: var(--platinum); opacity: 0.5; z-index: 1; cursor: pointer; transition: 0.2s; }
+        .terminal-branding:hover { color: var(--blood); text-shadow: 0 0 10px var(--blood); }
+
+        /* 3. SLIDE-OUT ACQUISITION CART */
+        .cart-drawer {
+            position: fixed; top: 0; right: -400px; width: 400px; height: 100vh;
+            background-color: #080808; border-left: 2px solid var(--blood); z-index: 2000;
+            padding: 2rem; transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            box-shadow: -10px 0 30px rgba(0,0,0,0.8); display: flex; flex-direction: column;
+        }
+        .cart-drawer.open { transform: translateX(-400px); }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-dim); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .cart-title { font-family: var(--font-mono); font-size: 1.2rem; color: var(--gold); text-transform: uppercase; font-weight: bold; }
+        .cart-close { background: none; border: none; color: var(--platinum); font-size: 1.5rem; cursor: pointer; }
+        .cart-items { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; }
+        .cart-item { background: #030303; border: 1px solid var(--border-dim); padding: 1rem; position: relative; }
+        .cart-item-title { font-family: var(--font-mono); font-size: 0.9rem; color: var(--platinum); font-weight: bold; }
+        .cart-item-meta { font-size: 0.75rem; color: rgba(229,228,226,0.6); margin-top: 0.2rem; text-transform: uppercase; }
+        .cart-item-price { font-family: var(--font-mono); font-size: 1rem; color: var(--gold); margin-top: 0.5rem; font-weight: bold; }
+        .remove-item { position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: var(--blood); cursor: pointer; font-size: 0.8rem; }
+        
+        .cart-footer { border-top: 1px solid var(--border-dim); padding-top: 1.5rem; margin-top: 1.5rem; }
+        .cart-total-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 1.2rem; font-weight: bold; color: var(--platinum); margin-bottom: 0.5rem; }
+        .cart-discount { font-size: 0.8rem; color: #00ff00; text-transform: uppercase; text-align: right; margin-bottom: 1rem; font-family: var(--font-mono); }
+        .btn-checkout { width: 100%; background: var(--blood); color: #fff; padding: 1rem; font-family: var(--font-mono); font-size: 1rem; font-weight: bold; text-transform: uppercase; border: none; cursor: pointer; }
+        .btn-checkout:hover { background: var(--blood-active); box-shadow: 0 0 15px rgba(139,0,0,0.6); }
+
+        /* 4. OVERTHRONE BLACK ROOM (VIP TERMINAL) */
+        .black-room-modal {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000; z-index: 9999; display: none; flex-direction: column;
+            align-items: center; justify-content: center; color: var(--blood);
+            font-family: var(--font-mono);
+        }
+        .black-room-modal.active { display: flex; animation: static-flicker 0.15s infinite; }
+        @keyframes static-flicker { 0% { opacity: 0.9; } 50% { opacity: 1; } 100% { opacity: 0.85; } }
+        .br-logo { width: 150px; margin-bottom: 2rem; filter: drop-shadow(0 0 20px var(--blood)); }
+        .br-title { font-size: 3rem; font-weight: 900; letter-spacing: 0.3em; text-transform: uppercase; text-shadow: 0 0 20px var(--blood); margin-bottom: 1rem; }
+        .br-sub { font-size: 1rem; letter-spacing: 0.2em; opacity: 0.7; margin-bottom: 3rem; }
+        .br-access-form { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+        .br-input { background: transparent; border: 1px solid var(--blood); color: var(--blood); padding: 1rem; width: 300px; text-align: center; font-family: var(--font-mono); font-size: 1.2rem; outline: none; }
+        .br-input:focus { box-shadow: 0 0 15px rgba(139,0,0,0.5); }
+        .br-btn { background: var(--blood); color: #000; border: none; padding: 1rem 2rem; font-family: var(--font-mono); font-size: 1rem; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .br-btn:hover { background: #ff1a1a; box-shadow: 0 0 20px #ff1a1a; }
+        .br-close { position: absolute; top: 2rem; right: 3rem; color: var(--blood); background: none; border: none; font-size: 2rem; cursor: pointer; }
+
+        @media (max-width: 1050px) {
+            .selling-point-banner, .pricing-board { grid-template-columns: 1fr; }
+            .track-row { grid-template-columns: 1fr; gap: 1rem; }
+            .track-actions { justify-content: flex-start; }
+            .sticky-audio-terminal { grid-template-columns: 1fr 1fr; padding: 0 1.5rem; }
+            .terminal-branding { display: none; }
+            .terminal-form { grid-template-columns: 1fr; }
+            .form-group.full-width, .btn-submit { grid-column: span 1; }
+            .cart-drawer { width: 100%; right: -100%; }
+            .cart-drawer.open { transform: translateX(-100%); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hero-video-container">
+        <video autoplay loop muted playsinline>
+            <source src="475.mp4" type="video/mp4">
+        </video>
+        <div class="hero-video-overlay"></div>
+    </div>
+
+    <!-- 1. STICKY HEADER -->
+    <header class="throne-room-sticky">
+        <div class="brand-wrapper">
+            <img src="320.png" alt="Bloodline Beats Emblem" class="brand-logo">
+            <div>
+                <h1 class="throne-brand">BLOODLINE <span>BEATS</span></h1>
+                <p class="throne-sub">[ INFINIUM RECORDINGS // PRISTINE SONIC WEAPONRY ]</p>
+            </div>
+        </div>
+        <button class="cart-toggle-btn" onclick="toggleCart()">
+            CART <span class="cart-count" id="cart-counter">0</span>
+        </button>
+    </header>
+
+    <div class="fortress-container">
+        <section class="selling-point-banner">
+            <div class="banner-img-container">
+                <img src="375.png" alt="Bloodline Beats Sovereign Crown">
+            </div>
+            <div class="banner-text">
+                <h3>One hand washes another // no bs model</h3>
+                <p>Every Infinium-Grade asset you aquire contains both<strong>Pristine 24-bit WAV & High-Quality MP3</strong> formats. no stream limits, no tier boards, no hidden fee traps. Do what you want with it, unlimited means unlimited. Keep 100% of your earnings. Renew every 3 yrs. "Bloodline Beats" must be audible at least once in final mix. - one hand washes another.</p>
+                <div class="banner-highlights">
+                    <div>WAV + MP3 Standard</div>
+                    <div>100% Royalty Free Commercial</div>
+                    <div>Pristine $50 Stems Add-On</div>
+                    <div>Word-Of-Mouth Credit Clause</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRICING PROTOCOLS -->
+        <section class="pricing-vault">
+            <h2 class="section-header">Acquisition Protocols & Terms</h2>
+            <div class="pricing-board">
+                <div class="tier-card lease">
+                    <div>
+                        <div class="tier-header"><span class="tier-title">Unlimited Lease</span><span class="tier-price">$99</span></div>
+                        <ul class="tier-features">
+                            <li>Includes Pristine 24-Bit WAV + High-Bitrate MP3</li>
+                            <li>Unlimited Commercial Audio Streams & Radio Plays</li>
+                            <li>Zero Stream Caps / Zero Hidden Fees / Zero Landlords or Landmines</li>
+                            <li>Buy 2 Leases, Get 1 Free (Applied in Cart)</li>
+                        </ul>
+                    </div>
+                    <div class="credit-clause">Mandatory Credit: Include audible or written mention somewhere in final product <strong>"Bloodline Beats"</strong> </div>
+                </div>
+                <div class="tier-card exclusive">
+                    <div>
+                        <div class="tier-header"><span class="tier-title">Exclusive Buyout</span><span class="tier-price">$500</span></div>
+                        <ul class="tier-features">
+                            <li>Includes Pristine 24-Bit WAV + High-Bitrate MP3</li>
+                            <li>Permanent Vault Removal (Beat Disappears Forever)</li>
+                            <li>Full Master Right Ownership & Forever Exploitation</li>
+                            <li>Optional Clean Track Stems (+ $50 Add-on)</li>
+                        </ul>
+                    </div>
+                    <div class="credit-clause">Mandatory Credit: Credit <strong>"Bloodline Beats"</strong> anywhere in production credits or metadata.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AUDIO CATALOG GRID -->
+        <section class="outbound-vault">
+            <h2 class="section-header">Outbound Vault // Exclusive Catalog</h2>
+            <div class="vault-grid">
+                
+                <div class="track-row" id="row-0">
+                    <div class="track-info">
+                        <span class="track-title">TRACK_001_OVERTHRONE</span>
+                        <span class="track-meta">Genre: Nightmare Trap | BPM: 140 | Key: C-Minor</span>
+                    </div>
+                    <div><button class="play-row-btn" onclick="playTrack(0)">► Play Preview</button></div>
+                    <div class="track-actions">
+                        <label class="stem-addon-wrapper">
+                            <span>+ STEMS</span>
+                            <div class="switch">
+                                <input type="checkbox" id="stem-check-0" onchange="updateTrackPricing(0)">
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                        <button class="btn btn-lease" id="lease-btn-0" onclick="addToCart(0, 'lease')">Lease $99</button>
+                        <button class="btn btn-buyout" id="buyout-btn-0" onclick="addToCart(0, 'buyout')">Buyout $500</button>
+                    </div>
+                </div>
+
+                <div class="track-row" id="row-1">
+                    <div class="track-info">
+                        <span class="track-title">TRACK_002_SWAMP_PHONK</span>
+                        <span class="track-meta">Genre: Intergalactic Phonk | BPM: 128 | Key: F#-Minor</span>
+                    </div>
+                    <div><button class="play-row-btn" onclick="playTrack(1)">► Play Preview</button></div>
+                    <div class="track-actions">
+                        <label class="stem-addon-wrapper">
+                            <span>+ STEMS</span>
+                            <div class="switch">
+                                <input type="checkbox" id="stem-check-1" onchange="updateTrackPricing(1)">
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                        <button class="btn btn-lease" id="lease-btn-1" onclick="addToCart(1, 'lease')">Lease $99</button>
+                        <button class="btn btn-buyout" id="buyout-btn-1" onclick="addToCart(1, 'buyout')">Buyout $500</button>
+                    </div>
+                </div>
+
+                <div class="track-row" id="row-2">
+                    <div class="track-info">
+                        <span class="track-title">TRACK_003_TERROR_TWONK</span>
+                        <span class="track-meta">Genre: Dystopian Rap | BPM: 150 | Key: G-Minor</span>
+                    </div>
+                    <div><button class="play-row-btn" onclick="playTrack(2)">► Play Preview</button></div>
+                    <div class="track-actions">
+                        <label class="stem-addon-wrapper">
+                            <span>+ STEMS</span>
+                            <div class="switch">
+                                <input type="checkbox" id="stem-check-2" onchange="updateTrackPricing(2)">
+                                <span class="slider"></span>
+                            </div>
+                        </label>
+                        <button class="btn btn-lease" id="lease-btn-2" onclick="addToCart(2, 'lease')">Lease $99</button>
+                        <button class="btn btn-buyout" id="buyout-btn-2" onclick="addToCart(2, 'buyout')">Buyout $500</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- BUYER INTAKE CONSOLE -->
+        <section class="acquisition-terminal" id="acquisition-terminal">
+            <img src="378.png" class="terminal-bg-crown" alt="Crown Overlay">
+            <h2 class="section-header">Acquisition Terminal</h2>
+            <p class="terminal-header-text">Direct Source Contact // Inquire for custom scores or bulk buyout arrangements.</p>
+            <form class="terminal-form" onsubmit="event.preventDefault(); alert('TRANSMISSION LOGGED.'); event.target.reset();">
+                <div class="form-group"><label>Artist / Entity Name</label><input type="text" required placeholder="IDENTIFY YOURSELF"></div>
+                <div class="form-group"><label>Contact Email</label><input type="email" required placeholder="DIRECT TRANSMISSION LINK"></div>
+                <div class="form-group full-width">
+                    <label>Acquisition Protocol</label>
+                    <select required>
+                        <option value="" disabled selected>SELECT TRANSMISSION CATEGORY</option>
+                        <option>Custom Stem / Multi-track Inquiry</option>
+                        <option>$1,000+ – Custom Studio Scoring / Retainer</option>
+                    </select>
+                </div>
+                <div class="form-group full-width"><label>Order Details</label><textarea required placeholder="SPECIFY PARAMETERS..."></textarea></div>
+                <button type="submit" class="btn btn-submit">Transmit Acquisition Request</button>
+            </form>
+        </section>
+    </div>
+
+    <!-- 3. SLIDE-OUT CART -->
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <span class="cart-title">Acquisition Queue</span>
+            <button class="cart-close" onclick="toggleCart()">×</button>
+        </div>
+        <div class="cart-items" id="cart-items-container">
+            <!-- Items inject here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-discount" id="cart-discount-msg"></div>
+            <div class="cart-total-row"><span>TOTAL:</span><span id="cart-total">$0</span></div>
+            <button class="btn-checkout" onclick="initiateStripeCheckout()">Initialize Secure Checkout</button>
+        </div>
+    </div>
+
+    <!-- 4. OVERTHRONE BLACK ROOM MODAL -->
+    <div class="black-room-modal" id="black-room">
+        <button class="br-close" onclick="closeBlackRoom()">×</button>
+        <img src="285.png" alt="Bloodline Beats Logo" class="br-logo">
+        <h1 class="br-title">OVERTHRONE</h1>
+        <p class="br-sub">HOLLOW POINT HANDSHAKE // EXCLUSIVE PREMIERE TERMINAL</p>
+        <form class="br-access-form" onsubmit="event.preventDefault(); alert('ACCESS GRANTED: PREPARING AUDIO PAYLOAD...');">
+            <input type="password" class="br-input" placeholder="ENTER CLEARANCE CYPHER" required>
+            <button type="submit" class="br-btn">Decrypt Stream</button>
+        </form>
+    </div>
+
+    <!-- 2. STICKY FOOTER AUDIO PLAYER WITH WEB AUDIO API VISUALIZER -->
+    <footer class="sticky-audio-terminal">
+        <canvas id="audio-visualizer"></canvas>
+        <div class="now-playing-meta">
+            <span class="now-playing-title" id="player-title">SELECT TRACK FOR TRANSMISSION</span>
+            <span class="now-playing-sub" id="player-sub">BLOODLINE BEATS // AUDIO CONSOLE</span>
+        </div>
+        <div class="player-center-controls">
+            <div class="transport-btns">
+                <button class="transport-btn" onclick="prevTrack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+                <button class="transport-btn-main" id="global-play-btn" onclick="toggleGlobalPlay()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="play-svg"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button class="transport-btn" onclick="nextTrack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+            </div>
+            <div class="progress-bar-container" id="progress-container" onclick="seekAudio(event)">
+                <div class="progress-bar-fill" id="player-progress"></div>
+            </div>
+        </div>
+        <div class="terminal-branding" onclick="openBlackRoom()">INFINIUM RECORDINGS<br>PRISTINE AUDIO ENGINE</div>
+    </footer>
+
+    <audio id="global-audio-element" crossorigin="anonymous" ontimeupdate="onTimeUpdate()" onended="nextTrack()"></audio>
+
+    <script>
+        // Track Inventory
+        const tracks = [
+            { id: 0, title: "TRACK_001_OVERTHRONE", genre: "Nightmare Trap | 140 BPM", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { id: 1, title: "TRACK_002_SWAMP_PHONK", genre: "Intergalactic Phonk | 128 BPM", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+            { id: 2, title: "TRACK_003_TERROR_TWONK", genre: "Dystopian Rap | 150 BPM", src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
+        ];
+
+        // Player State & Audio Context
+        let currentIndex = -1;
+        const audio = document.getElementById('global-audio-element');
+        const playSvg = `<path d="M8 5v14l11-7z"/>`;
+        const pauseSvg = `<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>`;
+        
+        // Visualizer Setup
+        let audioCtx, analyser, source;
+        const canvas = document.getElementById('audio-visualizer');
+        const canvasCtx = canvas.getContext('2d');
+        
+        function initAudioAPI() {
+            if(!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioCtx.createAnalyser();
+                source = audioCtx.createMediaElementSource(audio);
+                source.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                analyser.fftSize = 256;
+                resizeCanvas();
+                window.addEventListener('resize', resizeCanvas);
+                drawVisualizer();
+            }
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        function drawVisualizer() {
+            requestAnimationFrame(drawVisualizer);
+            if(!analyser) return;
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+
+            canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
+            const barWidth = (canvas.width / bufferLength) * 2.5;
+            let x = 0;
+
+            for(let i = 0; i < bufferLength; i++) {
+                const barHeight = (dataArray[i] / 255) * canvas.height;
+                const r = 139; // Blood red base
+                const g = 0;
+                const b = 0;
+                
+                canvasCtx.fillStyle = `rgb(${r},${g},${b})`;
+                canvasCtx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                x += barWidth + 1;
+            }
+        }
+
+        // Pricing logic
+        function updateTrackPricing(index) {
+            const hasStems = document.getElementById(`stem-check-${index}`).checked;
+            document.getElementById(`lease-btn-${index}`).innerText = `Lease $${hasStems ? 149 : 99}`;
+            document.getElementById(`buyout-btn-${index}`).innerText = `Buyout $${hasStems ? 550 : 500}`;
+        }
+
+        // Playback Engine
+        function playTrack(index) {
+            initAudioAPI();
+            if (index === currentIndex && !audio.paused) { toggleGlobalPlay(); return; }
+            if (currentIndex !== -1) document.getElementById(`row-${currentIndex}`).classList.remove('is-playing');
+            currentIndex = index;
+            document.getElementById(`row-${currentIndex}`).classList.add('is-playing');
+            audio.src = tracks[currentIndex].src;
+            document.getElementById('player-title').innerText = tracks[currentIndex].title;
+            document.getElementById('player-sub').innerText = tracks[currentIndex].genre;
+            audio.play();
+            document.getElementById('play-svg').innerHTML = pauseSvg;
+        }
+
+        function toggleGlobalPlay() {
+            initAudioAPI();
+            if (currentIndex === -1) { playTrack(0); return; }
+            if (audio.paused) { audio.play(); document.getElementById('play-svg').innerHTML = pauseSvg; } 
+            else { audio.pause(); document.getElementById('play-svg').innerHTML = playSvg; }
+        }
+
+        function prevTrack() { playTrack(currentIndex - 1 < 0 ? tracks.length - 1 : currentIndex - 1); }
+        function nextTrack() { playTrack(currentIndex + 1 >= tracks.length ? 0 : currentIndex + 1); }
+        function onTimeUpdate() { if (audio.duration) document.getElementById('player-progress').style.width = ((audio.currentTime / audio.duration) * 100) + '%'; }
+        function seekAudio(event) { const rect = document.getElementById('progress-container').getBoundingClientRect(); if (audio.duration) audio.currentTime = ((event.clientX - rect.left) / rect.width) * audio.duration; }
+
+        // Cart Engine
+        let cart = [];
+        
+        function toggleCart() { document.getElementById('cart-drawer').classList.toggle('open'); }
+        
+        function addToCart(index, type) {
+            const track = tracks[index];
+            const hasStems = document.getElementById(`stem-check-${index}`).checked;
+            let basePrice = type === 'lease' ? 99 : 500;
+            let price = basePrice + (hasStems ? 50 : 0);
+            
+            const cartItem = {
+                id: Date.now(),
+                trackId: index,
+                title: track.title,
+                type: type,
+                hasStems: hasStems,
+                price: price,
+                isFreeLease: false
+            };
+            
+            cart.push(cartItem);
+            updateCartUI();
+            if(!document.getElementById('cart-drawer').classList.contains('open')) toggleCart();
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = '';
+            
+            // Apply Buy 2 Get 1 Free Lease Logic
+            let leases = cart.filter(item => item.type === 'lease');
+            leases.forEach(l => l.isFreeLease = false);
+            
+            if(leases.length >= 3) {
+                // Sort by price so they get the cheapest ones free
+                leases.sort((a,b) => a.price - b.price);
+                const freeCount = Math.floor(leases.length / 3);
+                for(let i = 0; i < freeCount; i++) {
+                    leases[i].isFreeLease = true;
+                }
+            }
+
+            let total = 0;
+            let discountApplied = false;
+
+            cart.forEach(item => {
+                let displayPrice = item.price;
+                if(item.isFreeLease) {
+                    displayPrice = 0;
+                    discountApplied = true;
+                }
+                total += displayPrice;
+
+                const formatText = item.type.toUpperCase() + (item.hasStems ? ' + STEMS' : '');
+                const el = document.createElement('div');
+                el.className = 'cart-item';
+                el.innerHTML = `
+                    <button class="remove-item" onclick="removeFromCart(${item.id})">×</button>
+                    <div class="cart-item-title">${item.title}</div>
+                    <div class="cart-item-meta">${formatText}</div>
+                    <div class="cart-item-price">${item.isFreeLease ? '<del style="color:gray">$' + item.price + '</del> $0 (PROMO)' : '$' + item.price}</div>
+                `;
+                container.appendChild(el);
+            });
+
+            document.getElementById('cart-counter').innerText = cart.length;
+            document.getElementById('cart-total').innerText = `$${total}`;
+            document.getElementById('cart-discount-msg').innerText = discountApplied ? 'BUY 2 GET 1 FREE APPLIED' : '';
+        }
+
+        function initiateStripeCheckout() {
+            if(cart.length === 0) return alert('CART IS EMPTY. ADD A WEAPON FIRST.');
+            alert(`PREPARING STRIPE PAYLOAD...\nTotal Items: ${cart.length}\nGrand Total: ${document.getElementById('cart-total').innerText}\nRouting to secure payment gateway.`);
+        }
+
+        // Black Room Logic
+        function openBlackRoom() { document.getElementById('black-room').classList.add('active'); }
+        function closeBlackRoom() { document.getElementById('black-room').classList.remove('active'); }
+    </script>
+</body>
+</html>

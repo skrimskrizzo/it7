@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AXCENSION // SOVEREIGN MATRIX NODE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       CSS SYSTEM VARIABLES & OVERDRIVE ENGINE THEMING
+       ========================================================================== */
+    :root {
+      --bg-base: #050608;
+      --bg-card: rgba(12, 14, 20, 0.65);
+      --border-color: rgba(0, 240, 255, 0.2);
+      
+      /* Dynamic Accent Colors - Modified during Avatar Overdrive */
+      --accent-primary: #00f0ff;
+      --accent-secondary: #7000ff;
+      --accent-glow: rgba(0, 240, 255, 0.4);
+      --text-main: #f0f4f8;
+      --text-muted: #8a99ad;
+      
+      --font-head: 'Orbitron', sans-serif;
+      --font-body: 'Rajdhani', sans-serif;
+      --font-mono: 'Share Tech Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 120px;
+      transition: background-color 0.8s ease;
+    }
+
+    /* Background WebGL/Canvas Container */
+    #bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* CRT Scanlines Overlay */
+    .scanlines {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+      );
+      background-size: 100% 4px;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* Ambient Glassmorphism Utilities */
+    .glass-panel {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6),
+                  inset 0 0 15px var(--accent-glow);
+      transition: border-color 0.5s ease, box-shadow 0.5s ease;
+    }
+
+    /* Header Nav */
+    header {
+      width: 100%;
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-logo {
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1.5rem;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 10px var(--accent-primary);
+    }
+
+    .brand-logo span {
+      color: var(--accent-primary);
+      font-size: 0.8rem;
+      display: block;
+      letter-spacing: 5px;
+      margin-top: -4px;
+    }
+
+    .signal-status {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--accent-primary);
+      animation: pulse 1.5s infinite alternate;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 0.2; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Smart Inbound Hook Banner */
+    #smart-hook-banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(0,0,0,0.8), var(--accent-glow), rgba(0,0,0,0.8));
+      color: #fff;
+      text-align: center;
+      padding: 0.6rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      border-bottom: 1px solid var(--accent-primary);
+      animation: fadeIn 0.5s ease;
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    /* HERO UNIT */
+    .hero-unit {
+      text-align: center;
+      padding: 4rem 2rem;
+      margin-bottom: 3rem;
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 900;
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 20px var(--accent-glow), 0 0 40px var(--accent-primary);
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Kinetic Glitch Effect */
+    .hero-title::before, .hero-title::after {
+      content: "AXCENSION";
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      opacity: 0.8;
+    }
+    .hero-title::before {
+      color: #ff0055;
+      z-index: -1;
+      animation: glitch-anim 2.5s infinite linear alternate-reverse;
+    }
+    .hero-title::after {
+      color: #00f0ff;
+      z-index: -2;
+      animation: glitch-anim-2 3s infinite linear alternate-reverse;
+    }
+
+    @keyframes glitch-anim {
+      0% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 1px); }
+      20% { clip-path: inset(70% 0 10% 0); transform: translate(2px, -2px); }
+      40% { clip-path: inset(20% 0 50% 0); transform: translate(-1px, 2px); }
+      60% { clip-path: inset(80% 0 5% 0); transform: translate(1px, -1px); }
+      100% { clip-path: inset(0% 0 90% 0); transform: translate(-2px, 0); }
+    }
+    @keyframes glitch-anim-2 {
+      0% { clip-path: inset(50% 0 30% 0); transform: translate(2px, -1px); }
+      30% { clip-path: inset(10% 0 60% 0); transform: translate(-2px, 1px); }
+      70% { clip-path: inset(80% 0 10% 0); transform: translate(1px, 2px); }
+      100% { clip-path: inset(30% 0 40% 0); transform: translate(-1px, -2px); }
+    }
+
+    .status-readout {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      color: var(--accent-primary);
+      letter-spacing: 4px;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+    }
+
+    /* Diagnostic Telemetry HUD */
+    .telemetry-hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 1rem;
+      border: 1px dashed rgba(255,255,255,0.15);
+      border-radius: 6px;
+      background: rgba(0,0,0,0.4);
+    }
+
+    .hud-stat {
+      font-family: var(--font-mono);
+      text-align: left;
+    }
+
+    .hud-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .hud-val {
+      font-size: 1.1rem;
+      color: var(--accent-primary);
+      font-weight: bold;
+    }
+
+    /* Action Buttons */
+    .hero-cta {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .cmd-btn {
+      background: transparent;
+      color: #fff;
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      padding: 1rem 2rem;
+      border: 1px solid var(--accent-primary);
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .cmd-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .cmd-btn:hover::before {
+      left: 100%;
+    }
+
+    .cmd-btn:hover {
+      background: var(--accent-primary);
+      color: #000;
+      box-shadow: 0 0 25px var(--accent-primary);
+      transform: translateY(-2px);
+    }
+
+    /* SECTION TITLE */
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: #fff;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent-primary), transparent);
+    }
+
+    /* AVATAR ROSTER GRID */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .avatar-card {
+      border-radius: 8px;
+      padding: 1.5rem;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .avatar-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      border-color: var(--card-accent, var(--accent-primary));
+      box-shadow: 0 10px 30px var(--card-glow, var(--accent-glow));
+    }
+
+    .avatar-card.active {
+      border-color: var(--card-accent, var(--accent-primary));
+      box-shadow: 0 0 30px var(--card-accent, var(--accent-primary));
+      background: rgba(20, 25, 40, 0.85);
+    }
+
+    .avatar-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .avatar-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid var(--card-accent, var(--accent-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 1.2rem;
+      background: #000;
+      color: var(--card-accent, var(--accent-primary));
+      box-shadow: 0 0 10px var(--card-glow, var(--accent-glow));
+    }
+
+    .avatar-title {
+      font-family: var(--font-head);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .avatar-archetype {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--card-accent, var(--accent-primary));
+      letter-spacing: 1px;
+    }
+
+    .avatar-bio {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 1rem;
+    }
+
+    .avatar-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .avatar-link-btn {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.6rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 3px;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .avatar-link-btn:hover {
+      background: var(--card-accent, var(--accent-primary));
+      color: #000;
+    }
+
+    /* SONIC FORGE CLASSIFIED MODULE */
+    .sonic-forge {
+      border-radius: 12px;
+      padding: 3rem 2rem;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(112, 0, 255, 0.15) 0%, rgba(5, 6, 8, 0.95) 80%);
+      border: 1px solid rgba(112, 0, 255, 0.4);
+      position: relative;
+      margin-bottom: 4rem;
+      box-shadow: 0 0 40px rgba(112, 0, 255, 0.2);
+    }
+
+    .forge-badge {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #ff0055;
+      letter-spacing: 3px;
+      border: 1px solid #ff0055;
+      padding: 0.2rem 0.8rem;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+
+    .forge-title {
+      font-family: var(--font-head);
+      font-size: 2.5rem;
+      letter-spacing: 4px;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+
+    .forge-desc {
+      max-width: 650px;
+      margin: 0 auto 2rem auto;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .social-flares {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .flare-btn {
+      padding: 0.8rem 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      text-decoration: none;
+      color: #fff;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      transition: all 0.3s;
+    }
+
+    .flare-btn:hover {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 15px var(--accent-glow);
+      color: var(--accent-primary);
+    }
+
+    /* PERSISTENT AUDIO DECK BAR */
+    .audio-deck {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 90px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 2rem;
+      border-top: 1px solid var(--border-color);
+      background: rgba(5, 6, 8, 0.92);
+      backdrop-filter: blur(20px);
+    }
+
+    .deck-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-width: 240px;
+    }
+
+    .deck-thumb {
+      width: 50px;
+      height: 50px;
+      border-radius: 4px;
+      background: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-head);
+      font-weight: 900;
+      color: #000;
+    }
+
+    .deck-text .track-title {
+      font-family: var(--font-head);
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .deck-text .track-artist {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent-primary);
+    }
+
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .audio-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .audio-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--accent-primary);
+    }
+
+    .play-btn {
+      background: var(--accent-primary);
+      color: #000;
+      font-size: 1.4rem;
+    }
+
+    .play-btn:hover {
+      background: #fff;
+      color: #000;
+      box-shadow: 0 0 15px #fff;
+    }
+
+    .visualizer-container {
+      flex: 1;
+      height: 50px;
+      position: relative;
+    }
+
+    #audioCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .deck-actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    /* VAULT OVERLAY MODAL */
+    .vault-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(5, 6, 8, 0.95);
+      backdrop-filter: blur(25px);
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      padding: 3rem 2rem;
+      overflow-y: auto;
+    }
+
+    .vault-overlay.open {
+      display: flex;
+    }
+
+    .vault-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--accent-primary);
+      padding-bottom: 1rem;
+    }
+
+    .vault-track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .vault-track-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .vault-track-item:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: var(--accent-primary);
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+      .audio-deck {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 1rem;
+        gap: 1rem;
+      }
+
+      .visualizer-container {
+        width: 100%;
+        order: 3;
+        height: 35px;
+      }
+
+      .deck-info {
+        flex: 1;
+      }
+
+      .telemetry-hud {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dynamic WebGL/Canvas Matrix Background -->
+  <canvas id="bgCanvas"></canvas>
+  <div class="scanlines"></div>
+
+  <!-- Smart Inbound Traffic Hook Banner -->
+  <div id="smart-hook-banner">
+    [INBOUND SIGNAL DETECTED]: ROUTED FROM SPECIALIST NODE <span id="hook-node-name">UNKNOWN</span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="brand-logo">
+      AXCENSION
+      <span>ORBITAL NODE</span>
+    </div>
+    <div class="signal-status">
+      <div class="pulse-dot"></div>
+      <span id="signal-text">MATRIX ONLINE // 100% UNTREATED</span>
+    </div>
+  </header>
+
+  <div class="container">
+    
+    <!-- Orbital Command Hero Unit -->
+    <section class="hero-unit glass-panel">
+      <h1 class="hero-title">AXCENSION</h1>
+      <div class="status-readout">SOVEREIGN MATRIX // UNDETECTED FORGE ACTIVE</div>
+
+      <!-- Live Telemetry HUD -->
+      <div class="telemetry-hud">
+        <div class="hud-stat">
+          <span class="hud-label">FREQUENCY</span>
+          <span class="hud-val" id="hud-freq">432.88 Hz</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">LATENCY</span>
+          <span class="hud-val" id="hud-ping">0.004 ms</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">NODE DENSITY</span>
+          <span class="hud-val">7 SOVEREIGNS</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-label">AUDIO STREAM</span>
+          <span class="hud-val" id="hud-stream">UNLOCKED</span>
+        </div>
+      </div>
+
+      <div class="hero-cta">
+        <button class="cmd-btn" id="btn-engage-vault">ENGAGE VAULT STREAM</button>
+        <button class="cmd-btn" id="btn-infiltrate-roster">INFILTRATE AVATAR ROSTER</button>
+      </div>
+    </section>
+
+    <!-- Sovereign Avatar Roster -->
+    <section id="roster-section">
+      <h2 class="section-title">SOVEREIGN AVATAR ROSTER</h2>
+      <div class="roster-grid" id="roster-grid">
+        <!-- Cards will be populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Sub-Level Sonic Forge Portal -->
+    <section class="sonic-forge glass-panel">
+      <span class="forge-badge">CLASSIFIED DIRECTIVE</span>
+      <h2 class="forge-title">THE UNDERGROUND SONIC FORGE</h2>
+      <p class="forge-desc">
+        Tap directly into the raw source code. Unfiltered instrumentals, heavy stems, and prime orbital audio drops forge here.
+      </p>
+      
+      <a href="https://bloodlinebeats.com" target="_blank" rel="noopener" class="cmd-btn" style="text-decoration:none; display:inline-block;">
+        ACCESS BLOODLINEBEATS.COM
+      </a>
+
+      <div class="social-flares">
+        <a href="https://youtube.com" target="_blank" class="flare-btn">YOUTUBE FLARE</a>
+        <a href="https://spotify.com" target="_blank" class="flare-btn">SPOTIFY MATRIX</a>
+        <a href="https://apple.com" target="_blank" class="flare-btn">APPLE MUSIC</a>
+        <a href="https://soundcloud.com" target="_blank" class="flare-btn">SOUNDCLOUD VAULT</a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Persistent Vault Audio Deck -->
+  <div class="audio-deck">
+    <div class="deck-info">
+      <div class="deck-thumb" id="deck-thumb">AX</div>
+      <div class="deck-text">
+        <div class="track-title" id="deck-track-title">Cybernetic Overdrive</div>
+        <div class="track-artist" id="deck-track-artist">AXCENSION Core</div>
+      </div>
+    </div>
+
+    <div class="deck-controls">
+      <button class="audio-btn" id="btn-prev">⏮</button>
+      <button class="audio-btn play-btn" id="btn-play">▶</button>
+      <button class="audio-btn" id="btn-next">⏭</button>
+    </div>
+
+    <div class="visualizer-container">
+      <canvas id="audioCanvas"></canvas>
+    </div>
+
+    <div class="deck-actions">
+      <button class="cmd-btn" id="btn-open-vault" style="padding: 0.5rem 1rem; font-size: 0.75rem;">VAULT OVERLAY</button>
+    </div>
+  </div>
+
+  <!-- Fullscreen Vault Overlay Modal -->
+  <div class="vault-overlay" id="vault-modal">
+    <div class="vault-header">
+      <h2 style="font-family: var(--font-head); color: var(--accent-primary);">ARCHIVAL AUDIO VAULT</h2>
+      <button class="cmd-btn" id="btn-close-vault">CLOSE MATRIX</button>
+    </div>
+    
+    <div class="vault-track-list" id="vault-track-list">
+      <!-- Vault Tracks populated dynamically -->
+    </div>
+  </div>
+
+  <!-- JavaScript Matrix & Visual Architecture -->
+  <script>
+    /* ==========================================================================
+       1. DATA STRUCTURES: AVATARS & VAULT TRACKS
+       ========================================================================== */
+    const AVATARS = [
+      {
+        id: 'hph',
+        name: 'Hollow Point Handshake',
+        archetype: 'Wu-Tang Style Premier Collective',
+        bio: 'Gritty 90s boom-bap energy meets futuristic cybernetic lyrical warfare. Unyielding raw hip-hop power.',
+        color: '#ffb700',
+        glow: 'rgba(255, 183, 0, 0.4)',
+        links: ['Spotify', 'YouTube', 'SoundCloud']
+      },
+      {
+        id: 'skreezy',
+        name: 'Skreezy E',
+        archetype: 'Cyber Street Titan',
+        bio: 'Heavy 808s, street-level synth dominance, and relentless flow from the lower subterranean sectors.',
+        color: '#00ff66',
+        glow: 'rgba(0, 255, 102, 0.4)',
+        links: ['Spotify', 'Apple', 'Instagram']
+      },
+      {
+        id: 'cypher',
+        name: 'Glitch Cypher',
+        archetype: 'Digital Anarchist',
+        bio: 'Experimental noise, glitched vocal cuts, and lightning-fast algorithmic rhyme structures.',
+        color: '#00f0ff',
+        glow: 'rgba(0, 240, 255, 0.4)',
+        links: ['SoundCloud', 'Bandcamp', 'X']
+      },
+      {
+        id: 'glockshaman',
+        name: 'Glock Shaman',
+        archetype: 'Arcane Trap Mystic',
+        bio: 'Blending dark occult frequency waves with trunk-rattling modern trap drums.',
+        color: '#9d00ff',
+        glow: 'rgba(157, 0, 255, 0.4)',
+        links: ['Spotify', 'YouTube', 'TikTok']
+      },
+      {
+        id: 'stabby',
+        name: 'Dr. Stabby Face',
+        archetype: 'Crimson Surgical Hacker',
+        bio: 'Precision horrorcore, clinical basslines, and razor-sharp sonic cuts that dissect the matrix.',
+        color: '#ff003c',
+        glow: 'rgba(255, 0, 60, 0.4)',
+        links: ['SoundCloud', 'YouTube']
+      },
+      {
+        id: 'imani',
+        name: 'Imani Mystique',
+        archetype: 'Neon Soul Siren',
+        bio: 'Ethereal cyber-R&B vocals over heavy synthwave bassscapes and hypnotic pads.',
+        color: '#ff00a0',
+        glow: 'rgba(255, 0, 160, 0.4)',
+        links: ['Spotify', 'Apple', 'Instagram']
+      },
+      {
+        id: 'skrim',
+        name: 'SKRIM SKRIZZO',
+        archetype: 'Chaos Overdrive Heavy',
+        bio: 'Industrial rage, distorted synth drops, and hyper-kinetic vocal aggression.',
+        color: '#e5ff00',
+        glow: 'rgba(229, 255, 0, 0.4)',
+        links: ['SoundCloud', 'Spotify']
+      }
+    ];
+
+    const TRACKS = [
+      { id: 1, title: 'Orbital Protocol', artist: 'AXCENSION Core', avatarId: 'cypher', freq: 440 },
+      { id: 2, title: 'Shaolin Grid', artist: 'Hollow Point Handshake', avatarId: 'hph', freq: 320 },
+      { id: 3, title: 'Neon Subwoofer', artist: 'Skreezy E', avatarId: 'skreezy', freq: 150 },
+      { id: 4, title: 'Ritual 808', artist: 'Glock Shaman', avatarId: 'glockshaman', freq: 220 },
+      { id: 5, title: 'Surgical Precision', artist: 'Dr. Stabby Face', avatarId: 'stabby', freq: 520 },
+      { id: 6, title: 'Ethereal Signal', artist: 'Imani Mystique', avatarId: 'imani', freq: 680 },
+      { id: 7, title: 'Static Overdrive', artist: 'SKRIM SKRIZZO', avatarId: 'skrim', freq: 880 }
+    ];
+
+    /* ==========================================================================
+       2. BACKGROUND PARTICLES & HYPNOTIC CANVAS
+       ========================================================================== */
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let particles = [];
+    let mouse = { x: null, y: null, radius: 150 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.x;
+      mouse.y = e.y;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 1;
+        this.speedX = (Math.random() - 0.5) * 1.5;
+        this.speedY = (Math.random() - 0.5) * 1.5;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+      }
+      draw() {
+        const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
+        ctx.fillStyle = accentColor;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.floor((canvas.width * canvas.height) / 15000);
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+    initParticles();
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+
+        for (let j = i; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 120) {
+            ctx.strokeStyle = accentColor;
+            ctx.globalAlpha = 1 - dist / 120;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // Interactive Laser Grid to Mouse Cursor
+        if (mouse.x && mouse.y) {
+          const mdx = particles[i].x - mouse.x;
+          const mdy = particles[i].y - mouse.y;
+          const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (mdist < mouse.radius) {
+            ctx.strokeStyle = accentColor;
+            ctx.globalAlpha = 1 - mdist / mouse.radius;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    /* ==========================================================================
+       3. AVATAR OVERDRIVE UI & DOM RENDERING
+       ========================================================================== */
+    const rosterGrid = document.getElementById('roster-grid');
+
+    function renderRoster() {
+      rosterGrid.innerHTML = '';
+      AVATARS.forEach(avatar => {
+        const card = document.createElement('div');
+        card.className = 'avatar-card glass-panel';
+        card.dataset.id = avatar.id;
+        card.style.setProperty('--card-accent', avatar.color);
+        card.style.setProperty('--card-glow', avatar.glow);
+
+        const initials = avatar.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+
+        card.innerHTML = `
+          <div class="avatar-header">
+            <div class="avatar-icon">${initials}</div>
+            <div>
+              <div class="avatar-title">${avatar.name}</div>
+              <div class="avatar-archetype">${avatar.archetype}</div>
+            </div>
+          </div>
+          <div class="avatar-bio">${avatar.bio}</div>
+          <div class="avatar-links">
+            ${avatar.links.map(l => `<a href="#" class="avatar-link-btn" onclick="event.stopPropagation()">${l}</a>`).join('')}
+          </div>
+        `;
+
+        card.addEventListener('click', () => triggerOverdrive(avatar));
+        rosterGrid.appendChild(card);
+      });
+    }
+
+    function triggerOverdrive(avatar) {
+      // Set CSS Variables dynamically for Overdrive Transformation
+      document.documentElement.style.setProperty('--accent-primary', avatar.color);
+      document.documentElement.style.setProperty('--accent-glow', avatar.glow);
+
+      // Toggle Active Card UI
+      document.querySelectorAll('.avatar-card').forEach(c => c.classList.remove('active'));
+      const selectedCard = document.querySelector(`.avatar-card[data-id="${avatar.id}"]`);
+      if (selectedCard) selectedCard.classList.add('active');
+
+      // Update Header Text Status
+      document.getElementById('signal-text').innerText = `OVERDRIVE ACTIVE // NODE: ${avatar.name.toUpperCase()}`;
+
+      // Automatically find and play avatar track
+      const matchingTrack = TRACKS.find(t => t.avatarId === avatar.id);
+      if (matchingTrack) {
+        playTrack(matchingTrack);
+      }
+    }
+
+    /* ==========================================================================
+       4. SYNTHETIC AUDIO ENGINE & AUDIO PLAYER
+       ========================================================================== */
+    let audioCtx = null;
+    let synthOsc = null;
+    let isPlaying = false;
+    let currentTrackIndex = 0;
+
+    const btnPlay = document.getElementById('btn-play');
+    const deckTrackTitle = document.getElementById('deck-track-title');
+    const deckTrackArtist = document.getElementById('deck-track-artist');
+    const deckThumb = document.getElementById('deck-thumb');
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function startSynthBeat(freq) {
+      if (!audioCtx) initAudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (synthOsc) synthOsc.stop();
+
+      synthOsc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      synthOsc.type = 'sawtooth';
+      synthOsc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+
+      synthOsc.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      synthOsc.start();
+    }
+
+    function stopSynthBeat() {
+      if (synthOsc) {
+        synthOsc.stop();
+        synthOsc = null;
+      }
+    }
+
+    function playTrack(track) {
+      initAudioContext();
+      currentTrackIndex = TRACKS.findIndex(t => t.id === track.id);
+      
+      deckTrackTitle.innerText = track.title;
+      deckTrackArtist.innerText = track.artist;
+      deckThumb.innerText = track.artist.slice(0, 2).toUpperCase();
+
+      isPlaying = true;
+      btnPlay.innerText = '⏸';
+      startSynthBeat(track.freq);
+    }
+
+    btnPlay.addEventListener('click', () => {
+      if (!isPlaying) {
+        playTrack(TRACKS[currentTrackIndex]);
+      } else {
+        isPlaying = false;
+        btnPlay.innerText = '▶';
+        stopSynthBeat();
+      }
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      currentTrackIndex = (currentTrackIndex - 1 + TRACKS.length) % TRACKS.length;
+      playTrack(TRACKS[currentTrackIndex]);
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      currentTrackIndex = (currentTrackIndex + 1) % TRACKS.length;
+      playTrack(TRACKS[currentTrackIndex]);
+    });
+
+    /* Audio Visualizer Canvas */
+    const audioCanvas = document.getElementById('audioCanvas');
+    const audioCtxCanvas = audioCanvas.getContext('2d');
+
+    function resizeAudioCanvas() {
+      audioCanvas.width = audioCanvas.offsetWidth;
+      audioCanvas.height = audioCanvas.offsetHeight;
+    }
+    window.addEventListener('resize', resizeAudioCanvas);
+    resizeAudioCanvas();
+
+    function renderVisualizer() {
+      audioCtxCanvas.clearRect(0, 0, audioCanvas.width, audioCanvas.height);
+      const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--accent-primary').trim();
+
+      const bars = 32;
+      const barWidth = audioCanvas.width / bars;
+
+      for (let i = 0; i < bars; i++) {
+        let barHeight = isPlaying 
+          ? Math.sin(Date.now() * 0.005 + i * 0.2) * (audioCanvas.height / 2) + (audioCanvas.height / 2)
+          : 4;
+
+        audioCtxCanvas.fillStyle = accentColor;
+        audioCtxCanvas.fillRect(
+          i * barWidth, 
+          audioCanvas.height - barHeight, 
+          barWidth - 2, 
+          barHeight
+        );
+      }
+      requestAnimationFrame(renderVisualizer);
+    }
+    renderVisualizer();
+
+    /* ==========================================================================
+       5. SMART INBOUND TRAFFIC ROUTER & QUERY PARSER
+       ========================================================================== */
+    function checkSmartHook() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const ref = urlParams.get('ref');
+
+      if (ref) {
+        const matchedAvatar = AVATARS.find(a => a.id.toLowerCase() === ref.toLowerCase() || a.name.toLowerCase().includes(ref.toLowerCase()));
+        
+        const banner = document.getElementById('smart-hook-banner');
+        const nodeNameSpan = document.getElementById('hook-node-name');
+
+        banner.style.display = 'block';
+        nodeNameSpan.innerText = ref.toUpperCase();
+
+        if (matchedAvatar) {
+          triggerOverdrive(matchedAvatar);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       6. TELEMETRY HUD LIVE TICKER
+       ========================================================================== */
+    setInterval(() => {
+      const ping = (Math.random() * 0.005 + 0.002).toFixed(3);
+      const freq = (432 + Math.random() * 2 - 1).toFixed(2);
+      document.getElementById('hud-ping').innerText = `${ping} ms`;
+      document.getElementById('hud-freq').innerText = `${freq} Hz`;
+    }, 2000);
+
+    /* ==========================================================================
+       7. VAULT MODAL OVERLAY LOGIC
+       ========================================================================== */
+    const vaultModal = document.getElementById('vault-modal');
+    const vaultTrackList = document.getElementById('vault-track-list');
+
+    function populateVault() {
+      vaultTrackList.innerHTML = '';
+      TRACKS.forEach(track => {
+        const item = document.createElement('div');
+        item.className = 'vault-track-item';
+        item.innerHTML = `
+          <div>
+            <div style="font-family: var(--font-head); font-weight: bold; color: #fff;">${track.title}</div>
+            <div style="font-family: var(--font-mono); font-size:0.8rem; color: var(--accent-primary);">${track.artist}</div>
+          </div>
+          <button class="cmd-btn" style="padding:0.4rem 0.8rem; font-size:0.75rem;">STREAM NOW</button>
+        `;
+        item.addEventListener('click', () => {
+          playTrack(track);
+          vaultModal.classList.remove('open');
+        });
+        vaultTrackList.appendChild(item);
+      });
+    }
+
+    document.getElementById('btn-open-vault').addEventListener('click', () => {
+      vaultModal.classList.add('open');
+    });
+
+    document.getElementById('btn-close-vault').addEventListener('click', () => {
+      vaultModal.classList.remove('open');
+    });
+
+    document.getElementById('btn-engage-vault').addEventListener('click', () => {
+      vaultModal.classList.add('open');
+    });
+
+    document.getElementById('btn-infiltrate-roster').addEventListener('click', () => {
+      document.getElementById('roster-section').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    /* INITIALIZATION */
+    renderRoster();
+    populateVault();
+    checkSmartHook();
+  </script>
+</body>
+</html>

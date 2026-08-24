@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLOODLINE BEATS // INFINIUM RECORDINGS</title>
+    <style>
+        :root {
+            --bg-obsidian: #050505;
+            --surface-dark: #0a0a0a;
+            --surface-card: #111111;
+            --platinum: #e5e4e2;
+            --platinum-muted: #999999;
+            --imperial-gold: #d4af37;
+            --imperial-gold-hover: #f3c643;
+            --blood-red: #8b0000;
+            --blood-red-hover: #a80000;
+            --border-subtle: #222222;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-obsidian);
+            color: var(--platinum);
+            font-family: var(--font-mono);
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(139,0,0,0.05) 0%, rgba(5,5,5,1) 100%);
+        }
+
+        .brand-title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 900;
+            letter-spacing: 0.15em;
+            color: var(--platinum);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .brand-title span {
+            color: var(--imperial-gold);
+        }
+
+        .brand-subtitle {
+            font-size: clamp(0.75rem, 2vw, 0.95rem);
+            color: var(--platinum-muted);
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+            display: grid;
+            gap: 4rem;
+        }
+
+        section h2 {
+            font-size: 1.25rem;
+            letter-spacing: 0.1em;
+            color: var(--platinum);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            border-left: 3px solid var(--blood-red);
+            padding-left: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        section h2 span {
+            font-size: 0.75rem;
+            color: var(--platinum-muted);
+            letter-spacing: 0.05em;
+        }
+
+        .vault-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .track-row {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            align-items: center;
+            transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .track-row:hover {
+            border-color: var(--platinum-muted);
+        }
+
+        @media (max-width: 850px) {
+            .track-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+
+        .play-btn {
+            background-color: var(--surface-dark);
+            border: 1px solid var(--border-subtle);
+            color: var(--platinum);
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+
+        .play-btn:hover, .play-btn.active {
+            background-color: var(--blood-red);
+            border-color: var(--blood-red);
+            color: #ffffff;
+        }
+
+        .track-info {
+            display: grid;
+            gap: 0.25rem;
+        }
+
+        .track-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--platinum);
+        }
+
+        .track-meta {
+            font-size: 0.8rem;
+            color: var(--platinum-muted);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .track-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.75rem 1.25rem;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-gold {
+            background-color: var(--imperial-gold);
+            color: var(--bg-obsidian);
+        }
+
+        .btn-gold:hover {
+            background-color: var(--imperial-gold-hover);
+        }
+
+        .btn-red {
+            background-color: var(--blood-red);
+            color: #ffffff;
+        }
+
+        .btn-red:hover {
+            background-color: var(--blood-red-hover);
+        }
+
+        .terminal-container {
+            background-color: var(--surface-card);
+            border: 1px solid var(--border-subtle);
+            padding: 2.5rem;
+        }
+
+        .terminal-instruction {
+            font-size: 0.9rem;
+            color: var(--platinum);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .terminal-form {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            color: var(--platinum-muted);
+            text-transform: uppercase;
+        }
+
+        input, select, textarea {
+            background-color: var(--surface-dark);
+            border: 1px solid var(--border-subtle);
+            color: var(--platinum);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            padding: 0.875rem 1rem;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--imperial-gold);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-submit {
+            margin-top: 1rem;
+        }
+
+        .form-submit button {
+            width: 100%;
+            padding: 1rem;
+            background-color: var(--blood-red);
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+        }
+
+        .form-submit button:hover {
+            background-color: var(--blood-red-hover);
+        }
+
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--platinum-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 class="brand-title">Bloodline <span>Beats</span></h1>
+        <p class="brand-subtitle">[ Infinium Recordings // Pristine Sonic Weaponry ]</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>
+                The Outbound Vault
+                <span>Catalog Inventory // Direct Distribution</span>
+            </h2>
+            <div class="vault-grid">
+                <div class="track-row" data-track-id="01">
+                    <button class="play-btn" onclick="togglePlay(this)" aria-label="Play Track 001">▶</button>
+                    <div class="track-info">
+                        <div class="track-title">TRACK_001_OVERTHRONE</div>
+                        <div class="track-meta">
+                            <span>GENRE: Nightmare Trap</span>
+                            <span>BPM: 140</span>
+                            <span>KEY: F# MINOR</span>
+                        </div>
+                    </div>
+                    <div class="track-actions">
+                        <button class="btn btn-gold" onclick="handleLease('TRACK_001_OVERTHRONE')">Instant Lease</button>
+                        <a href="#acquisition-terminal" class="btn btn-red">Inquire / Exclusive</a>
+                    </div>
+                </div>
+
+                <div class="track-row" data-track-id="02">
+                    <button class="play-btn" onclick="togglePlay(this)" aria-label="Play Track 002">▶</button>
+                    <div class="track-info">
+                        <div class="track-title">TRACK_002_INTERGALACTIC_SWAMP</div>
+                        <div class="track-meta">
+                            <span>GENRE: Phonk / Terror Twonk</span>
+                            <span>BPM: 155</span>
+                            <span>KEY: A MINOR</span>
+                        </div>
+                    </div>
+                    <div class="track-actions">
+                        <button class="btn btn-gold" onclick="handleLease('TRACK_002_INTERGALACTIC_SWAMP')">Instant Lease</button>
+                        <a href="#acquisition-terminal" class="btn btn-red">Inquire / Exclusive</a>
+                    </div>
+                </div>
+
+                <div class="track-row" data-track-id="03">
+                    <button class="play-btn" onclick="togglePlay(this)" aria-label="Play Track 003">▶</button>
+                    <div class="track-info">
+                        <div class="track-title">TRACK_003_DYSTOPIAN_PROTOCOL</div>
+                        <div class="track-meta">
+                            <span>GENRE: Dystopian Gangster Rap</span>
+                            <span>BPM: 92</span>
+                            <span>KEY: C MINOR</span>
+                        </div>
+                    </div>
+                    <div class="track-actions">
+                        <button class="btn btn-gold" onclick="handleLease('TRACK_003_DYSTOPIAN_PROTOCOL')">Instant Lease</button>
+                        <a href="#acquisition-terminal" class="btn btn-red">Inquire / Exclusive</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="acquisition-terminal">
+            <h2>
+                Acquisition Terminal
+                <span>Secure Licensing & Custom Engineering</span>
+            </h2>
+            <div class="terminal-container">
+                <p class="terminal-instruction">
+                    Secure exclusive dominance. Submit your licensing acquisitions and custom inquiries directly to the source.
+                </p>
+                <form class="terminal-form" onsubmit="handleSubmit(event)">
+                    <div class="form-group">
+                        <label for="artist-name">Artist Name / Project Alias</label>
+                        <input type="text" id="artist-name" required placeholder="Enter designation...">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact-email">Contact Email</label>
+                        <input type="email" id="contact-email" required placeholder="name@domain.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget-tier">Budget Tier Selection</label>
+                        <select id="budget-tier" required>
+                            <option value="" disabled selected>Select financial tier...</option>
+                            <option value="tier-1">$500 - $1,000 (Standard Commercial)</option>
+                            <option value="tier-2">$1,000 - $2,500 (Advanced Rights)</option>
+                            <option value="tier-3">$2,500 - $5,000+ (Full Exclusive & Custom)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="order-details">Order Details & Scope</label>
+                        <textarea id="order-details" required placeholder="Specify track selection, rights requirements, or custom sonic parameters..."></textarea>
+                    </div>
+
+                    <div class="form-submit">
+                        <button type="submit" class="btn">Transmit Acquisition Request</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 INFINIUM RECORDINGS // ALL RIGHTS RESERVED</p>
+    </footer>
+
+    <script>
+        let activeAudioBtn = null;
+
+        function togglePlay(btn) {
+            if (activeAudioBtn && activeAudioBtn !== btn) {
+                activeAudioBtn.textContent = '▶';
+                activeAudioBtn.classList.remove('active');
+            }
+
+            if (btn.classList.contains('active')) {
+                btn.textContent = '▶';
+                btn.classList.remove('active');
+                activeAudioBtn = null;
+            } else {
+                btn.textContent = '❚❚';
+                btn.classList.add('active');
+                activeAudioBtn = btn;
+            }
+        }
+
+        function handleLease(trackName) {
+            alert(`Initializing secure transaction pipeline for: ${trackName}`);
+        }
+
+        function handleSubmit(e) {
+            e.preventDefault();
+            alert('Transmission received. Terminal routing request to master audio node.');
+            e.target.reset();
+        }
+    </script>
+</body>
+</html>
+    

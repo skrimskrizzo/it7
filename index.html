@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <title>HPH // SYSTEM</title>
+</head>
+<body>
+    <div id="loader"><h1>[SYSTEM LOADING: HOLLOW POINT HANDSHAKE]</h1></div>
+
+    <header class="fixed-nav">
+        <nav>
+            <button onclick="scrollToSection('hero')">01_INIT</button>
+            <button onclick="scrollToSection('music')">02_SONIC</button>
+            <button onclick="scrollToSection('roster')">03_ELITE</button>
+            <button onclick="scrollToSection('gallery')">04_VISUAL</button>
+            <button onclick="scrollToSection('contact')">05_UPLINK</button>
+        </nav>
+        <div class="news-ticker">>> BROADCAST: "OFF-WORLD GANGSTER TRAP" // VECTORS: ACTIVE // TENSION: MAXIMUM</div>
+    </header>
+
+    <main>
+        <section id="hero" class="hero-placeholder">
+            <h1>[HERO IMAGE PLACEHOLDER - 1920x1080]</h1>
+        </section>
+        <section id="music"><h2>[SONIC SORCERY]</h2></section>
+        
+        <section id="roster">
+            <div class="card">[MEMBER_01_IMG]<audio controls><source src="[PCLOUD_LINK_01]"></audio></div>
+            <div class="card">[MEMBER_02_IMG]<audio controls><source src="[PCLOUD_LINK_02]"></audio></div>
+            <div class="card">[MEMBER_03_IMG]<audio controls><source src="[PCLOUD_LINK_03]"></audio></div>
+            <div class="card">[MEMBER_04_IMG]<audio controls><source src="[PCLOUD_LINK_04]"></audio></div>
+            <div class="card">[MEMBER_05_IMG]<audio controls><source src="[PCLOUD_LINK_05]"></audio></div>
+        </section>
+
+        <section id="gallery">
+            <div class="grid-placeholder">[GALLERY_GRID_STUB]</div>
+        </section>
+    </main>
+
+    <footer class="hud-player">
+        <button id="prev">|<<</button>
+        <button id="play-pause">PLAY</button>
+        <button id="next">>>|</button>
+        <div class="track-stub">[NOW_PLAYING_METADATA_PLACEHOLDER]</div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>

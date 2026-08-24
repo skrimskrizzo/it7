@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INFINIUM RECORDINGS // SIGNAL TERMINAL</title>
+    <style>
+        :root {
+            --bg-color: #030305;
+            --panel-bg: rgba(10, 12, 18, 0.75);
+            --border-color: rgba(0, 255, 204, 0.2);
+            --border-glow: rgba(0, 255, 204, 0.4);
+            --accent-cyan: #00ffcc;
+            --accent-magenta: #ff0055;
+            --text-main: #e0e6ed;
+            --text-dim: #7a8b9e;
+            --font-mono: 'Courier New', Courier, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            background: #000;
+        }
+
+        /* WebGL Canvas Background */
+        #visualizer-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* CRT Scanline Overlay */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Terminal Main Layout */
+        .terminal-container {
+            position: relative;
+            z-index: 3;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header / Brand HUD */
+        header {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand-title h1 {
+            font-size: 1.6rem;
+            letter-spacing: 3px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+
+        .brand-title p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .roster-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.5);
+            color: var(--text-main);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-radius: 2px;
+        }
+
+        .badge.active {
+            border-color: var(--accent-magenta);
+            color: var(--accent-magenta);
+            box-shadow: 0 0 8px rgba(ff, 0, 85, 0.4);
+        }
+
+        /* Main Player Card */
+        .player-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .now-playing {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .now-playing-label {
+            font-size: 0.7rem;
+            color: var(--accent-magenta);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .track-title {
+            font-size: 1.4rem;
+            color: #fff;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        /* Scrub Bar */
+        .timeline-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .time-display {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            min-width: 45px;
+        }
+
+        .progress-bar-wrapper {
+            flex-grow: 1;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            position: relative;
+            cursor: pointer;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+            box-shadow: 0 0 10px var(--accent-cyan);
+            transition: width 0.1s linear;
+        }
+
+        /* Player Controls */
+        .controls-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border-color);
+            color: var(--accent-cyan);
+            padding: 12px 24px;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            box-shadow: 0 0 12px var(--accent-cyan);
+        }
+
+        .btn-play {
+            border-color: var(--accent-magenta);
+            color: var(--accent-magenta);
+        }
+
+        .btn-play:hover {
+            background: var(--accent-magenta);
+            color: #fff;
+            box-shadow: 0 0 12px var(--accent-magenta);
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .volume-slider {
+            accent-color: var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        /* Vault Track List */
+        .vault-section {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            padding: 20px;
+            border-radius: 4px;
+            flex-grow: 1;
+        }
+
+        .vault-header {
+            font-size: 1rem;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+        }
+
+        .track-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .track-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .track-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 2px;
+        }
+
+        .track-item {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            gap: 15px;
+        }
+
+        .track-item:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 255, 204, 0.05);
+        }
+
+        .track-item.active {
+            border-color: var(--accent-magenta);
+            background: rgba(255, 0, 85, 0.1);
+        }
+
+        .track-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow: hidden;
+        }
+
+        .track-item-title {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .track-item.active .track-item-title {
+            color: var(--accent-magenta);
+            font-weight: bold;
+        }
+
+        .track-status {
+            font-size: 0.75rem;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            padding: 10px 0;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="visualizer-canvas"></canvas>
+    
+    <div class="scanlines"></div>
+
+    <div class="terminal-container">
+        
+        <header>
+            <div class="brand-title">
+                <h1>INFINIUM TERMINAL</h1>
+                <p>AUTONOMOUS SIGNAL VAULT // DIRECT STREAM PIPELINE</p>
+            </div>
+            <div class="roster-badges">
+                <div class="badge active">†1₹¡LL-bø $w∆991Πz</div>
+                <div class="badge">HOLLOW POINT HANDSHAKE</div>
+                <div class="badge">INFINIUM RECS</div>
+            </div>
+        </header>
+
+        <div class="player-card">
+            <div class="now-playing">
+                <span class="now-playing-label">// CURRENT TRANSMISSION</span>
+                <div class="track-title" id="current-title">SELECT TRANSMISSION</div>
+            </div>
+
+            <div class="timeline-container">
+                <span class="time-display" id="time-current">0:00</span>
+                <div class="progress-bar-wrapper" id="progress-wrapper">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <span class="time-display" id="time-duration">0:00</span>
+            </div>
+
+            <div class="controls-row">
+                <div class="btn-group">
+                    <button class="btn" id="btn-prev">PREV</button>
+                    <button class="btn btn-play" id="btn-play">PLAY</button>
+                    <button class="btn" id="btn-next">NEXT</button>
+                </div>
+
+                <div class="volume-container">
+                    <span>VOL</span>
+                    <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.01" value="0.8">
+                </div>
+            </div>
+        </div>
+
+        <div class="vault-section">
+            <div class="vault-header">// UNRELEASED SIGNAL VAULT (15 TRACKS LOADED)</div>
+            <div class="track-list" id="track-list">
+                </div>
+        </div>
+
+        <footer>
+            INFINIUM RECORDINGS &copy; SOVEREIGN AUDIO ENGINE // ALL RIGHTS RESERVED
+        </footer>
+
+    </div>
+
+    <audio id="audio-engine" crossorigin="anonymous"></audio>
+
+    <script>
+        // Track Inventory directly populated from pCloud links
+        const playlist = [
+            { title: "E-SKREE - Walk (Mastered)", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/%F0%96%A4%90E-SKREE-%C6%8E%F0%96%A4%90%20-%20Walk%20-%20(mastered)%20(1).mp3" },
+            { title: "Skreezy-E - I Got The Crown", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/Skreezy-E%20-%20i%20got%20the%20crown.mp3" },
+            { title: "It's Indecent Bitch", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/It's%20indecent%20bitch%20(3).mp3" },
+            { title: "CBM.wav", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/cbm.%20wav%20(1)%20(1).mp3" },
+            { title: "Alien Robot Dubstep Wizard", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/Alien%20robot%20dubstep%20wizard%20%20(2).mp3" },
+            { title: "Skree-zzzzz (Wizard Mann2 Remix)", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/%5Bx%5DFINALS%5Bx%5D/%5Bwizard%20mann2%5D%20Skree-zzzzz%20(Remix).wav" },
+            { title: "Unleash The Skrizzo (24bit-M)", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/%5Bx%5DFINALS%5Bx%5D/%E2%98%85%5B24bit-M%5D%20-%20Unleash%20the%20Skrizzo%20.wav" },
+            { title: "Know Thyself #888777", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/%5Bx%5DFINALS%5Bx%5D/8I%5BE2theZ%5DIII%C3%97%E2%80%94(%E2%80%A2%20-%20-%20-%23know%23thyself%23888777.mp3" },
+            { title: "Tragic Magic Dark Magic Habits", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/%5Bx%5DFINALS%5Bx%5D/Tragic%20magic%20tragic%20dark%20magic%20habits%20(1).wav" },
+            { title: "HPH Overthrone - Rcyborgmageecording (Remastered)", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/HPH_OVERTHRONE_ALBUM/31.6s%20Rcyborgmageecording%20(Jul%204%20%40%205_46%20AM)%20(Remastered).mp3" },
+            { title: "[GLOCK SHAMAN] - Light The Beacons", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/%5BGLOCK%F0%96%A4%90SHAMAN%5D%20-%20Light_the%2C_Beacons.mp3" },
+            { title: "E Shaman Doood", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/%E2%86%92E%20shaman%20doood%20(2).mp3" },
+            { title: "24-Angel-Angel", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/24-angel-angel%20(1)%20(1).mp3" },
+            { title: "Signal Cut 887", url: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/evan/887%20(4).mp3" }
+        ];
+
+        // UI DOM Elements
+        const audio = document.getElementById('audio-engine');
+        const trackListContainer = document.getElementById('track-list');
+        const currentTitleEl = document.getElementById('current-title');
+        const btnPlay = document.getElementById('btn-play');
+        const btnPrev = document.getElementById('btn-prev');
+        const btnNext = document.getElementById('btn-next');
+        const progressWrapper = document.getElementById('progress-wrapper');
+        const progressFill = document.getElementById('progress-fill');
+        const timeCurrentEl = document.getElementById('time-current');
+        const timeDurationEl = document.getElementById('time-duration');
+        const volumeSlider = document.getElementById('volume-slider');
+
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let audioCtx, analyser, dataArray, sourceNode;
+
+        // Populate Track List UI
+        function buildTrackList() {
+            trackListContainer.innerHTML = '';
+            playlist.forEach((track, index) => {
+                const item = document.createElement('div');
+                item.className = `track-item ${index === currentTrackIndex ? 'active' : ''}`;
+                item.onclick = () => loadAndPlayTrack(index);
+
+                item.innerHTML = `
+                    <div class="track-info">
+                        <div class="track-item-title">${index + 1}. ${track.title}</div>
+                    </div>
+                    <div class="track-status">${index === currentTrackIndex && isPlaying ? 'STREAMING' : 'READY'}</div>
+                `;
+                trackListContainer.appendChild(item);
+            });
+        }
+
+        // Load Track
+        function loadTrack(index) {
+            currentTrackIndex = index;
+            const track = playlist[currentTrackIndex];
+            audio.src = track.url;
+            currentTitleEl.innerText = track.title;
+            buildTrackList();
+        }
+
+        // Play Track
+        function playTrack() {
+            initAudioContext();
+            audio.play().then(() => {
+                isPlaying = true;
+                btnPlay.innerText = 'PAUSE';
+                buildTrackList();
+            }).catch(e => console.log('Playback error:', e));
+        }
+
+        // Pause Track
+        function pauseTrack() {
+            audio.pause();
+            isPlaying = false;
+            btnPlay.innerText = 'PLAY';
+            buildTrackList();
+        }
+
+        // Toggle Playback
+        function loadAndPlayTrack(index) {
+            loadTrack(index);
+            playTrack();
+        }
+
+        btnPlay.onclick = () => {
+            if (isPlaying) {
+                pauseTrack();
+            } else {
+                playTrack();
+            }
+        };
+
+        btnNext.onclick = () => {
+            currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+            loadAndPlayTrack(currentTrackIndex);
+        };
+
+        btnPrev.onclick = () => {
+            currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+            loadAndPlayTrack(currentTrackIndex);
+        };
+
+        // Audio Time Update
+        audio.ontimeupdate = () => {
+            if (audio.duration) {
+                const pct = (audio.currentTime / audio.duration) * 100;
+                progressFill.style.width = `${pct}%`;
+                timeCurrentEl.innerText = formatTime(audio.currentTime);
+                timeDurationEl.innerText = formatTime(audio.duration);
+            }
+        };
+
+        // Timeline Scrub
+        progressWrapper.onclick = (e) => {
+            const rect = progressWrapper.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const pct = clickX / rect.width;
+            if (audio.duration) {
+                audio.currentTime = pct * audio.duration;
+            }
+        };
+
+        // Volume
+        volumeSlider.oninput = (e) => {
+            audio.volume = e.target.value;
+        };
+
+        // Auto Next on Ended
+        audio.onended = () => {
+            btnNext.click();
+        };
+
+        function formatTime(seconds) {
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60);
+            return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        // Web Audio API & Visualizer Setup
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 64;
+                sourceNode = audioCtx.createMediaElementSource(audio);
+                sourceNode.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Canvas Particle Canvas Visualizer
+        const canvas = document.getElementById('visualizer-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.onresize = resizeCanvas;
+        resizeCanvas();
+
+        const particles = Array.from({ length: 80 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 2 + 1,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5
+        }));
+
+        function animateVisualizer() {
+            requestAnimationFrame(animateVisualizer);
+
+            ctx.fillStyle = 'rgba(3, 3, 5, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            let bassLevel = 0;
+            if (analyser && isPlaying) {
+                analyser.getByteFrequencyData(dataArray);
+                bassLevel = dataArray[1] / 255; // Sub-bass frequency band
+            }
+
+            particles.forEach(p => {
+                p.x += p.vx * (1 + bassLevel * 3);
+                p.y += p.vy * (1 + bassLevel * 3);
+
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius + (bassLevel * 3), 0, Math.PI * 2);
+                ctx.fillStyle = bassLevel > 0.5 ? '#ff0055' : '#00ffcc';
+                ctx.fill();
+            });
+        }
+
+        // Initial Load
+        loadTrack(0);
+        animateVisualizer();
+    </script>
+</body>
+</html>

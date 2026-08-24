@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACCESS DENIED // WIZARD MODE</title>
+    <style>
+        body {
+            background-color: #000000;
+            color: #39ff14; /* Neon Slime Green */
+            font-family: 'Courier New', Courier, monospace;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .container {
+            border: 1px solid #39ff14;
+            padding: 20px;
+            box-shadow: 0 0 15px #39ff14;
+            max-width: 90%;
+            background: rgba(0, 20, 0, 0.9);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 5px #39ff14;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .blink {
+            animation: blinker 1s linear infinite;
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+            color: #ff003c; /* Red warning color */
+        }
+
+        .btn {
+            margin-top: 30px;
+            padding: 10px 20px;
+            background: transparent;
+            color: #39ff14;
+            border: 1px solid #39ff14;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: inline-block;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #39ff14;
+            color: #000;
+            box-shadow: 0 0 10px #39ff14;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        /* Scanline effect */
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(57, 255, 20, 0.1) 50%, rgba(0,0,0,0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scanline"></div>
+
+    <div class="container">
+        <h1>⚠ SYSTEM LOCKED ⚠</h1>
+        <p>THE WIZARD IS CURRENTLY<br>COOKING THE ALGORITHM.</p>
+        <p style="font-size: 0.8rem; opacity: 0.7;">// ENCRYPTION LEVEL: INFINIUM //</p>
+        <span class="blink">ACCESS DENIED</span>
+
+        <a href="https://alienrobotwizard.com" class="btn">< REWIND TIME</a>
+    </div>
+
+</body>
+</html>

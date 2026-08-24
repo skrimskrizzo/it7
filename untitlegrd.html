@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AXCENSION // SOVEREIGN DECK</title>
+    <style>
+        :root {
+            --bg-color: #020202;
+            --panel-bg: #09090b;
+            --accent: #d4af37; /* Sovereign Gold */
+            --accent-glow: rgba(212, 175, 55, 0.25);
+            --text-main: #f5f5f7;
+            --text-muted: #86868b;
+            --border: #26262b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .terminal-container {
+            width: 100%;
+            max-width: 440px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(212, 175, 55, 0.05);
+            padding: 28px;
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+        }
+
+        .brand {
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            color: var(--accent);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .status-light {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent);
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .now-playing {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .track-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .track-artist {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .visualizer-box {
+            height: 36px;
+            background: #000000;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 6px 10px;
+            gap: 4px;
+        }
+
+        .bar {
+            flex: 1;
+            background: var(--accent);
+            height: 4px;
+            border-radius: 1px;
+            transition: height 0.1s ease;
+            opacity: 0.85;
+        }
+
+        .progress-container {
+            margin-bottom: 24px;
+        }
+
+        audio {
+            display: none;
+        }
+
+        .custom-slider {
+            width: 100%;
+            -webkit-appearance: none;
+            background: var(--border);
+            height: 3px;
+            border-radius: 1.5px;
+            outline: none;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .time-stamps {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            background: #141417;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px 0;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            text-align: center;
+        }
+
+        .btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .btn.active {
+            background: var(--accent);
+            color: #000000;
+            font-weight: 700;
+            border-color: var(--accent);
+        }
+
+        .playlist-header {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            text-transform: uppercase;
+        }
+
+        .playlist {
+            max-height: 160px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            background: #050507;
+            border-radius: 6px;
+        }
+
+        .playlist::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        .playlist::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 1.5px;
+        }
+
+        .playlist-item {
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            border-bottom: 1px solid #121215;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.15s ease;
+            color: var(--text-muted);
+        }
+
+        .playlist-item:hover {
+            background: #111115;
+            color: var(--text-main);
+        }
+
+        .playlist-item.playing {
+            color: var(--accent);
+            background: rgba(212, 175, 55, 0.04);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="terminal-container">
+        <div class="terminal-header">
+            <span class="brand">AXCENSION // ROYAL FEED</span>
+            <div class="status-light" id="statusLight"></div>
+        </div>
+
+        <div class="now-playing">
+            <div class="track-title" id="trackTitle">SYNCHRONIZING...</div>
+            <div class="track-artist" id="trackArtist">VAULT QUEUE ACTIVE</div>
+        </div>
+
+        <div class="visualizer-box" id="visualizer">
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+
+        <div class="progress-container">
+            <input type="range" id="seekSlider" class="custom-slider" value="0" max="100">
+            <div class="time-stamps">
+                <span id="currentTime">00:00</span>
+                <span id="duration">00:00</span>
+            </div>
+        </div>
+
+        <audio id="audioPlayer"></audio>
+
+        <div class="controls-grid">
+            <button class="btn" id="prevBtn">PREV</button>
+            <button class="btn" id="playBtn">PLAY</button>
+            <button class="btn" id="nextBtn">NEXT</button>
+            <button class="btn" id="shuffleBtn">SHUF</button>
+        </div>
+
+        <div class="playlist-header">
+            <span>SOVEREIGN VAULT</span>
+            <span id="trackCount">0 TRACKS</span>
+        </div>
+        <div class="playlist" id="playlistContainer"></div>
+    </div>
+
+    <script>
+        // Drop your direct pCloud stream URLs here
+        let playlist = [
+            {
+                title: "OVERTHRONE // Sovereign Edition",
+                artist: "Hollow Point Handshake",
+                src: "https://file-examples.com/storage/fe279d49086689d041c2c31/2017/11/file_example_MP3_700KB.mp3"
+            },
+            {
+                title: "Infinium // Master Wave 01",
+                artist: "AXCENSION",
+                src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+            }
+        ];
+
+        let currentIndex = 0;
+        let isShuffled = false;
+        let playOrder = [];
+
+        const audio = document.getElementById('audioPlayer');
+        const playBtn = document.getElementById('playBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const trackTitle = document.getElementById('trackTitle');
+        const trackArtist = document.getElementById('trackArtist');
+        const seekSlider = document.getElementById('seekSlider');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const playlistContainer = document.getElementById('playlistContainer');
+        const trackCount = document.getElementById('trackCount');
+        const statusLight = document.getElementById('statusLight');
+        const bars = document.querySelectorAll('.bar');
+
+        function initQueue() {
+            playOrder = Array.from({length: playlist.length}, (_, i) => i);
+            trackCount.innerText = `${playlist.length} TRACKS`;
+            renderPlaylist();
+            loadTrack(currentIndex);
+        }
+
+        function renderPlaylist() {
+            playlistContainer.innerHTML = '';
+            playlist.forEach((track, index) => {
+                const item = document.createElement('div');
+                item.className = `playlist-item ${index === currentIndex ? 'playing' : ''}`;
+                item.innerHTML = `<span>${track.title}</span>`;
+                item.onclick = () => {
+                    currentIndex = playOrder.indexOf(index);
+                    loadTrack(currentIndex);
+                    playAudio();
+                };
+                playlistContainer.appendChild(item);
+            });
+        }
+
+        function loadTrack(index) {
+            const actualIndex = playOrder[index];
+            const track = playlist[actualIndex];
+            trackTitle.innerText = track.title;
+            trackArtist.innerText = track.artist;
+            audio.src = track.src;
+            audio.load();
+            updatePlaylistUI();
+        }
+
+        function updatePlaylistUI() {
+            const items = playlistContainer.children;
+            Array.from(items).forEach((item, idx) => {
+                if (playOrder[currentIndex] === idx) {
+                    item.classList.add('playing');
+                } else {
+                    item.classList.remove('playing');
+                }
+            });
+        }
+
+        function playAudio() {
+            audio.play().then(() => {
+                playBtn.innerText = "PAUSE";
+                playBtn.classList.add('active');
+                statusLight.style.background = '#d4af37';
+                statusLight.style.boxShadow = '0 0 15px #d4af37';
+            }).catch(err => {
+                console.error("Playback restriction:", err);
+            });
+        }
+
+        function pauseAudio() {
+            audio.pause();
+            playBtn.innerText = "PLAY";
+            playBtn.classList.remove('active');
+            statusLight.style.background = '#d4af37';
+            statusLight.style.boxShadow = '0 0 8px rgba(212,175,55,0.4)';
+        }
+
+        playBtn.onclick = () => {
+            if (audio.paused) { playAudio(); } else { pauseAudio(); }
+        };
+
+        nextBtn.onclick = () => {
+            currentIndex = (currentIndex + 1) % playlist.length;
+            loadTrack(currentIndex);
+            playAudio();
+        };
+
+        prevBtn.onclick = () => {
+            currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+            loadTrack(currentIndex);
+            playAudio();
+        };
+
+        shuffleBtn.onclick = () => {
+            isShuffled = !isShuffled;
+            if (isShuffled) {
+                shuffleBtn.classList.add('active');
+                for (let i = playOrder.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [playOrder[i], playOrder[j]] = [playOrder[j], playOrder[i]];
+                }
+            } else {
+                shuffleBtn.classList.remove('active');
+                playOrder = Array.from({length: playlist.length}, (_, i) => i);
+            }
+            updatePlaylistUI();
+        };
+
+        audio.ontimeupdate = () => {
+            if (audio.duration) {
+                seekSlider.value = (audio.currentTime / audio.duration) * 100;
+                currentTimeEl.innerText = formatTime(audio.currentTime);
+                durationEl.innerText = formatTime(audio.duration);
+            }
+        };
+
+        audio.onended = () => { nextBtn.click(); };
+
+        seekSlider.oninput = () => {
+            if (audio.duration) {
+                audio.currentTime = (seekSlider.value / 100) * audio.duration;
+            }
+        };
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        setInterval(() => {
+            if (!audio.paused) {
+                bars.forEach(bar => {
+                    bar.style.height = `${Math.floor(Math.random() * 26) + 6}px`;
+                });
+            } else {
+                bars.forEach(bar => bar.style.height = '4px');
+            }
+        }, 120);
+
+        initQueue();
+    </script>
+</body>
+</html>

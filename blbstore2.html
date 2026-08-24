@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLOODLINE BEATS // INFINIUM VAULT</title>
+    <style>
+        :root {
+            --bg: #030303;
+            --text: #e5e4e2;
+            --red: #8b0000;
+            --red-glow: #ff1a1a;
+            --gold: #d4af37;
+            --border: rgba(229, 228, 226, 0.12);
+            --font-mono: 'Courier New', Courier, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--red); }
+
+        body {
+            background-color: var(--bg); color: var(--text); font-family: var(--font-sans);
+            overflow-x: hidden; padding-bottom: 150px; /* Space for sticky footer */
+        }
+
+        /* CRT SCANLINES */
+        body::after {
+            content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+            background-size: 100% 4px; z-index: 9999; pointer-events: none; opacity: 0.5;
+        }
+
+        /* 1. MICRO STICKY HEADER */
+        header {
+            position: sticky; top: 0; z-index: 1000; background: rgba(3, 3, 3, 0.95);
+            border-bottom: 1px solid var(--border); padding: 0.75rem 2rem;
+            display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px);
+        }
+        .logo { font-family: var(--font-mono); font-size: 1.2rem; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; }
+        .logo span { color: var(--red-glow); text-shadow: 0 0 10px var(--red-glow); }
+        .status-pill { font-family: var(--font-mono); font-size: 0.7rem; color: var(--gold); border: 1px solid var(--gold); padding: 0.2rem 0.6rem; letter-spacing: 2px; }
+        .tray-btn { background: transparent; border: 1px solid var(--text); color: var(--text); font-family: var(--font-mono); font-size: 0.8rem; padding: 0.4rem 0.8rem; cursor: pointer; transition: 0.2s; }
+        .tray-btn:hover { background: var(--text); color: var(--bg); }
+
+        /* 2. SLIDE-OUT SOCIALS TRAY */
+        .side-tray {
+            position: fixed; top: 0; right: -350px; width: 350px; height: 100vh;
+            background: #080808; border-left: 2px solid var(--red); z-index: 2000;
+            padding: 2rem; transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex; flex-direction: column; overflow-y: auto; box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+        }
+        .side-tray.open { transform: translateX(-350px); }
+        .tray-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem; font-family: var(--font-mono); font-size: 1.1rem; color: var(--gold); }
+        .close-tray { background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+        
+        .tray-category { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text); opacity: 0.6; margin: 1.5rem 0 0.5rem; letter-spacing: 2px; border-bottom: 1px dashed var(--border); padding-bottom: 0.3rem; }
+        .tray-link { display: block; font-family: var(--font-mono); color: var(--text); text-decoration: none; padding: 0.75rem 0; font-size: 0.9rem; letter-spacing: 1px; transition: 0.2s; border-left: 2px solid transparent; padding-left: 0.5rem; }
+        .tray-link:hover { color: var(--gold); border-left-color: var(--gold); background: rgba(212, 175, 55, 0.05); }
+        .vip-trigger { margin-top: 2rem; background: var(--red); color: #fff; text-align: center; padding: 1rem; cursor: pointer; border: none; font-family: var(--font-mono); font-weight: bold; letter-spacing: 2px; }
+        .vip-trigger:hover { background: var(--red-glow); box-shadow: 0 0 15px var(--red-glow); }
+
+        /* 3. THE BIG SCREEN STAGE */
+        .big-screen-container {
+            width: 100%; max-width: 1400px; margin: 0 auto;
+            aspect-ratio: 21 / 9; background: #000; border-bottom: 1px solid var(--border);
+            position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+        }
+        #stage-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+        #stage-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; }
+        .stage-overlay { position: absolute; bottom: 2rem; left: 2rem; font-family: var(--font-mono); z-index: 10; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+        .stage-title { font-size: 2.5rem; font-weight: 900; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
+        .stage-meta { font-size: 1rem; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; }
+
+        /* 4. SHOWCASE GRID */
+        .showcase-section { max-width: 1400px; margin: 3rem auto; padding: 0 2rem; }
+        .grid-header { font-family: var(--font-mono); font-size: 1rem; color: var(--gold); border-left: 3px solid var(--gold); padding-left: 1rem; margin-bottom: 2rem; text-transform: uppercase; letter-spacing: 2px; }
+        .showcase-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .card { background: #080808; border: 1px solid var(--border); padding: 1.5rem; cursor: pointer; transition: 0.3s; position: relative; }
+        .card.hidden { display: none; }
+        .card.active { border-color: var(--red); box-shadow: 0 0 20px rgba(139,0,0,0.3); }
+        .card:hover { border-color: var(--gold); transform: translateY(-3px); }
+        .card-type { font-family: var(--font-mono); font-size: 0.65rem; color: var(--red); margin-bottom: 0.5rem; letter-spacing: 1px; }
+        .card-title { font-family: var(--font-mono); font-size: 1.1rem; color: #fff; font-weight: bold; margin-bottom: 0.5rem; }
+        .card-desc { font-size: 0.8rem; color: rgba(229, 228, 226, 0.6); }
+
+        /* 5. FORMSPREE VIP MODAL */
+        .vip-modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.9); z-index: 3000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .vip-modal.active { display: flex; }
+        .vip-content { background: #050505; border: 1px solid var(--red); padding: 3rem; max-width: 500px; width: 90%; text-align: center; position: relative; box-shadow: 0 0 40px rgba(139,0,0,0.4); }
+        .vip-content h2 { font-family: var(--font-mono); color: var(--red-glow); letter-spacing: 4px; margin-bottom: 1rem; }
+        .vip-content p { color: var(--text); font-size: 0.9rem; margin-bottom: 2rem; font-family: var(--font-mono); }
+        .vip-form input { width: 100%; padding: 1rem; background: #000; border: 1px solid var(--border); color: #fff; font-family: var(--font-mono); margin-bottom: 1rem; outline: none; }
+        .vip-form input:focus { border-color: var(--gold); }
+        .vip-form button { width: 100%; background: var(--red); color: #fff; border: none; padding: 1rem; font-family: var(--font-mono); font-weight: bold; cursor: pointer; letter-spacing: 2px; }
+        .vip-form button:hover { background: var(--red-glow); }
+        .close-vip { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+
+        /* 6. STICKY FOOTER CONSOLE & OMNI-BAR */
+        .footer-console { position: fixed; bottom: 0; left: 0; width: 100%; background: #050505; border-top: 2px solid var(--red); z-index: 1000; display: flex; flex-direction: column; }
+        
+        .omni-bar-container { padding: 0.75rem 2rem; border-bottom: 1px solid var(--border); background: #000; }
+        .omni-input { width: 100%; background: transparent; border: none; color: var(--gold); font-family: var(--font-mono); font-size: 1rem; outline: none; letter-spacing: 1px; }
+        .omni-input::placeholder { color: rgba(212, 175, 55, 0.4); }
+
+        .transport-bar { padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .now-playing { flex: 1; font-family: var(--font-mono); display: flex; flex-direction: column; }
+        .np-title { font-size: 1rem; color: #fff; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+        .np-meta { font-size: 0.7rem; color: var(--text); opacity: 0.7; letter-spacing: 1px; margin-top: 0.2rem; }
+        
+        .controls { display: flex; gap: 1rem; align-items: center; }
+        .ctrl-btn { background: transparent; border: 1px solid var(--border); color: var(--text); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.2rem; transition: 0.2s; border-radius: 4px; }
+        .ctrl-btn:hover { border-color: var(--gold); color: var(--gold); }
+        .play-btn { background: var(--red); border-color: var(--red); color: #fff; width: 50px; height: 50px; border-radius: 50%; font-size: 1.5rem; }
+        .play-btn:hover { background: var(--red-glow); border-color: var(--red-glow); box-shadow: 0 0 15px var(--red-glow); color: #fff; }
+        
+        .toggles { flex: 1; display: flex; justify-content: flex-end; gap: 1rem; font-family: var(--font-mono); font-size: 0.75rem; }
+        .toggle-btn { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 0.4rem 0.8rem; cursor: pointer; transition: 0.2s; }
+        .toggle-btn.active { background: rgba(212, 175, 55, 0.1); border-color: var(--gold); color: var(--gold); }
+
+        /* HIDDEN NATIVE PLAYERS */
+        #audio-engine { display: none; }
+        
+        @media(max-width: 768px) {
+            .transport-bar { flex-direction: column; gap: 1rem; }
+            .now-playing, .toggles { text-align: center; justify-content: center; align-items: center; }
+            .np-title { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">BLOODLINE <span>BEATS</span></div>
+        <div class="status-pill" id="node-status">NODE SECURE</div>
+        <button class="tray-btn" onclick="toggleTray()">≡ SOCIALS & LINKS</button>
+    </header>
+
+    <div class="side-tray" id="side-tray">
+        <div class="tray-header">
+            <span>INFINIUM COMMS</span>
+            <button class="close-tray" onclick="toggleTray()">×</button>
+        </div>
+
+        <div class="tray-category">MUSIC & STREAMS</div>
+        <a href="https://spotify.com/YOUR_URL" target="_blank" class="tray-link">SPOTIFY</a>
+        <a href="https://soundcloud.com/YOUR_URL" target="_blank" class="tray-link">SOUNDCLOUD</a>
+        <a href="https://bandcamp.com/YOUR_URL" target="_blank" class="tray-link">BANDCAMP</a>
+        <a href="https://youtube.com/YOUR_URL" target="_blank" class="tray-link">YOUTUBE</a>
+
+        <div class="tray-category">COMMUNITY & SOCIAL</div>
+        <a href="https://discord.gg/YOUR_CODE" target="_blank" class="tray-link">DISCORD</a>
+        <a href="https://instagram.com/YOUR_URL" target="_blank" class="tray-link">INSTAGRAM</a>
+        <a href="https://facebook.com/YOUR_URL" target="_blank" class="tray-link">FACEBOOK</a>
+        <a href="https://snapchat.com/add/YOUR_URL" target="_blank" class="tray-link">SNAPCHAT</a>
+
+        <div class="tray-category">DIRECT CONTACT</div>
+        <a href="mailto:your_email@domain.com" class="tray-link">DIRECT EMAIL</a>
+        <a href="sms:+10000000000" class="tray-link">DIRECT TEXT</a>
+
+        <button class="vip-trigger" onclick="openVipModal()">[ UNLOCK BLACK ROOM ]</button>
+    </div>
+
+    <div class="big-screen-container">
+        <video id="stage-video" playsinline></video>
+        <canvas id="stage-canvas"></canvas>
+        
+        <div class="stage-overlay">
+            <div class="stage-meta" id="stage-meta-text">SYSTEM STANDBY</div>
+            <div class="stage-title" id="stage-title-text">AWAITING PAYLOAD</div>
+        </div>
+    </div>
+
+    <section class="showcase-section">
+        <div class="grid-header">Infinium Vault Catalog</div>
+        <div class="showcase-grid" id="catalog-grid">
+            </div>
+    </section>
+
+    <div class="vip-modal" id="vip-modal">
+        <div class="vip-content">
+            <button class="close-vip" onclick="closeVipModal()">×</button>
+            <h2>THE BLACK ROOM</h2>
+            <p>Enter clearance cypher (Email) to unlock private visualizers and unreleased studio payloads.</p>
+            <form class="vip-form" id="vip-form" action="https://formspree.io/f/YOUR_ENDPOINT_HERE" method="POST">
+                <input type="email" name="email" placeholder="ENTER DIRECT COMMS EMAIL" required>
+                <button type="submit">DECRYPT & UNLOCK</button>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer-console">
+        <div class="omni-bar-container">
+            <input type="text" class="omni-input" id="omni-input" placeholder="> TYPE SEARCH, PASTE DIRECT URL, OR ENTER //CYPHER..." oninput="handleOmniInput(event)">
+        </div>
+        
+        <div class="transport-bar">
+            <div class="now-playing">
+                <span class="np-title" id="np-title">NO SIGNAL</span>
+                <span class="np-meta" id="np-meta">--</span>
+            </div>
+            
+            <div class="controls">
+                <button class="ctrl-btn" onclick="playPrev()">⏮</button>
+                <button class="ctrl-btn play-btn" id="master-play-btn" onclick="togglePlayPause()">▶</button>
+                <button class="ctrl-btn" onclick="playNext()">⏭</button>
+            </div>
+            
+            <div class="toggles">
+                <button class="toggle-btn active" id="btn-shuffle" onclick="toggleShuffle()">SHUFFLE: ON</button>
+                <button class="toggle-btn active" id="btn-autoplay" onclick="toggleAutoplay()">AUTO: ON</button>
+            </div>
+        </div>
+    </footer>
+
+    <audio id="audio-engine" crossorigin="anonymous"></audio>
+
+    <script>
+        /* =======================================================================
+           1. CORE DATABASE (Audio & Video)
+           ======================================================================= */
+        const masterDatabase = [
+            { id: 'T01', title: 'SWAMP_STALKER', type: 'audio', meta: 'Nightmare Trap | 140 BPM', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', tags: 'nightmare trap beat 140 swamp stalker', vip: false },
+            { id: 'T02', title: 'VOID_REVENANT', type: 'audio', meta: 'Intergalactic Phonk | 128 BPM', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', tags: 'intergalactic phonk beat 128 void', vip: false },
+            { id: 'V01', title: 'OVERTHRONE_TEASER', type: 'video', meta: 'Cinematic Visualizer | HPH', src: 'https://www.w3schools.com/html/mov_bbb.mp4', tags: 'video teaser overthrone visualizer hph', vip: false },
+            { id: 'T03', title: 'TERROR_TWONK', type: 'audio', meta: 'Dystopian Rap | 150 BPM', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', tags: 'dystopian rap 150 terror twonk', vip: false },
+            { id: 'VIP01', title: 'BLACKROOM_SESSION_RAW', type: 'audio', meta: 'Unreleased Stem Cut', src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', tags: 'vip raw stem unreleased blackroom', vip: true }
+        ];
+
+        /* =======================================================================
+           2. STATE & ENGINE VARS
+           ======================================================================= */
+        let activeLibrary = [];       // What's currently visible/allowed (handles VIP state & Omni-filter)
+        let queue = [];               // The actual playing queue (Shuffled or Sequential)
+        let currentQueueIndex = -1;
+        let isPlaying = false;
+        
+        let settings = {
+            shuffle: true,
+            autoplay: true,
+            isVipUnlocked: localStorage.getItem('infinium_unlocked') === 'true'
+        };
+
+        const audioEl = document.getElementById('audio-engine');
+        const videoEl = document.getElementById('stage-video');
+        const canvasEl = document.getElementById('stage-canvas');
+        const canvasCtx = canvasEl.getContext('2d');
+        
+        let audioCtx, analyser, source;
+        let animationId;
+
+        /* =======================================================================
+           3. INITIALIZATION & UI
+           ======================================================================= */
+        function initApp() {
+            buildLibrary('');
+            if(queue.length > 0) loadTrack(0, false);
+            
+            // Auto-Play Next Hooks
+            audioEl.addEventListener('ended', handleTrackEnd);
+            videoEl.addEventListener('ended', handleTrackEnd);
+            
+            // Handle Formspree VIP submission hijacking for local unlock
+            document.getElementById('vip-form').addEventListener('submit', function(e) {
+                // Let it submit to Formspree naturally, but set local state instantly
+                localStorage.setItem('infinium_unlocked', 'true');
+                settings.isVipUnlocked = true;
+                setTimeout(() => {
+                    closeVipModal();
+                    buildLibrary('');
+                    document.getElementById('omni-input').value = '';
+                    document.getElementById('omni-input').placeholder = '> VIP ACCESS GRANTED. VAULT EXPANDED.';
+                }, 1000);
+            });
+        }
+
+        function buildLibrary(filterQuery) {
+            const grid = document.getElementById('catalog-grid');
+            grid.innerHTML = '';
+            activeLibrary = [];
+
+            masterDatabase.forEach((track, index) => {
+                // Check VIP Access
+                if (track.vip && !settings.isVipUnlocked) return;
+                // Check Omni-Filter
+                if (filterQuery && !track.tags.includes(filterQuery.toLowerCase())) return;
+                
+                activeLibrary.push(track);
+
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.id = `card-${track.id}`;
+                card.onclick = () => jumpToTrackById(track.id);
+                card.innerHTML = `
+                    <div class="card-type">${track.type === 'video' ? '[ VIDEO PAYLOAD ]' : '[ AUDIO PAYLOAD ]'} ${track.vip ? '<span style="color:#fff">(VIP)</span>' : ''}</div>
+                    <div class="card-title">${track.title}</div>
+                    <div class="card-desc">${track.meta}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            rebuildQueue();
+        }
+
+        /* =======================================================================
+           4. FISHER-YATES SHUFFLE & QUEUE MANAGEMENT
+           ======================================================================= */
+        function rebuildQueue() {
+            queue = [...activeLibrary];
+            if (settings.shuffle) {
+                for (let i = queue.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [queue[i], queue[j]] = [queue[j], queue[i]];
+                }
+            }
+            // If something was playing, try to find its new index in the queue
+            if (currentQueueIndex !== -1 && queue.length > 0) {
+                const currentTrackId = audioEl.src ? activeLibrary.find(t => audioEl.src.includes(t.src))?.id : null;
+                const newIndex = queue.findIndex(t => t.id === currentTrackId);
+                currentQueueIndex = newIndex !== -1 ? newIndex : 0;
+            } else {
+                currentQueueIndex = queue.length > 0 ? 0 : -1;
+            }
+        }
+
+        function toggleShuffle() {
+            settings.shuffle = !settings.shuffle;
+            document.getElementById('btn-shuffle').innerText = `SHUFFLE: ${settings.shuffle ? 'ON' : 'OFF'}`;
+            document.getElementById('btn-shuffle').classList.toggle('active', settings.shuffle);
+            rebuildQueue();
+        }
+
+        function toggleAutoplay() {
+            settings.autoplay = !settings.autoplay;
+            document.getElementById('btn-autoplay').innerText = `AUTO: ${settings.autoplay ? 'ON' : 'OFF'}`;
+            document.getElementById('btn-autoplay').classList.toggle('active', settings.autoplay);
+        }
+
+        /* =======================================================================
+           5. DUAL-MODE PLAYBACK ENGINE
+           ======================================================================= */
+        function jumpToTrackById(id) {
+            const index = queue.findIndex(t => t.id === id);
+            if(index !== -1) loadTrack(index, true);
+        }
+
+        function loadTrack(queueIndex, autoStart = true) {
+            if (queue.length === 0 || queueIndex < 0 || queueIndex >= queue.length) return;
+            
+            // Stop current playback
+            audioEl.pause();
+            videoEl.pause();
+            cancelAnimationFrame(animationId);
+            
+            currentQueueIndex = queueIndex;
+            const track = queue[currentQueueIndex];
+            
+            // Update UI Highlighting
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            const activeCard = document.getElementById(`card-${track.id}`);
+            if(activeCard) activeCard.classList.add('active');
+
+            // Update Metadata Texts
+            document.getElementById('np-title').innerText = track.title;
+            document.getElementById('np-meta').innerText = track.meta;
+            document.getElementById('stage-title-text').innerText = track.title;
+            document.getElementById('stage-meta-text').innerText = track.meta;
+
+            // Route to Audio or Video element
+            if (track.type === 'video') {
+                videoEl.style.display = 'block';
+                canvasEl.style.display = 'none';
+                videoEl.src = track.src;
+                if(autoStart) { videoEl.play(); isPlaying = true; }
+            } else {
+                videoEl.style.display = 'none';
+                canvasEl.style.display = 'block';
+                audioEl.src = track.src;
+                if(autoStart) { 
+                    initWebAudio(); 
+                    audioEl.play(); 
+                    isPlaying = true; 
+                    drawVisualizer();
+                } else {
+                    drawIdleCanvas();
+                }
+            }
+            updatePlayBtnUI();
+        }
+
+        function togglePlayPause() {
+            if (currentQueueIndex === -1 && queue.length > 0) loadTrack(0, true);
+            if (currentQueueIndex === -1) return;
+
+            const track = queue[currentQueueIndex];
+            const targetEl = track.type === 'video' ? videoEl : audioEl;
+
+            if (isPlaying) {
+                targetEl.pause();
+                isPlaying = false;
+            } else {
+                if(track.type === 'audio') { initWebAudio(); drawVisualizer(); }
+                targetEl.play();
+                isPlaying = true;
+            }
+            updatePlayBtnUI();
+        }
+
+        function updatePlayBtnUI() {
+            document.getElementById('master-play-btn').innerText = isPlaying ? '❚❚' : '▶';
+        }
+
+        function playNext() {
+            if (queue.length === 0) return;
+            let nextIdx = currentQueueIndex + 1;
+            if (nextIdx >= queue.length) nextIdx = 0; // Loop around
+            loadTrack(nextIdx, true);
+        }
+
+        function playPrev() {
+            if (queue.length === 0) return;
+            let prevIdx = currentQueueIndex - 1;
+            if (prevIdx < 0) prevIdx = queue.length - 1;
+            loadTrack(prevIdx, true);
+        }
+
+        function handleTrackEnd() {
+            if (settings.autoplay) {
+                playNext();
+            } else {
+                isPlaying = false;
+                updatePlayBtnUI();
+            }
+        }
+
+        /* =======================================================================
+           6. WEB AUDIO API VISUALIZER (Zero FX, Pure Canvas)
+           ======================================================================= */
+        function initWebAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioCtx.createAnalyser();
+                source = audioCtx.createMediaElementSource(audioEl);
+                source.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                analyser.fftSize = 256;
+                window.addEventListener('resize', resizeCanvas);
+                resizeCanvas();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function resizeCanvas() {
+            canvasEl.width = canvasEl.parentElement.clientWidth;
+            canvasEl.height = canvasEl.parentElement.clientHeight;
+        }
+
+        function drawIdleCanvas() {
+            resizeCanvas();
+            canvasCtx.fillStyle = '#000';
+            canvasCtx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+            canvasCtx.strokeStyle = '#333';
+            canvasCtx.lineWidth = 2;
+            canvasCtx.beginPath();
+            canvasCtx.moveTo(0, canvasEl.height / 2);
+            canvasCtx.lineTo(canvasEl.width, canvasEl.height / 2);
+            canvasCtx.stroke();
+        }
+
+        function drawVisualizer() {
+            if(!isPlaying || queue[currentQueueIndex]?.type !== 'audio') return;
+            animationId = requestAnimationFrame(drawVisualizer);
+            
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteFrequencyData(dataArray);
+
+            canvasCtx.fillStyle = 'rgba(0, 0, 0, 0.2)'; // Trailing effect
+            canvasCtx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+
+            const barWidth = (canvasEl.width / bufferLength) * 2.5;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const barHeight = (dataArray[i] / 255) * canvasEl.height;
+                // Fade from Red to Black
+                canvasCtx.fillStyle = `rgb(${139 + (barHeight/2)}, 0, 0)`;
+                canvasCtx.fillRect(x, canvasEl.height - barHeight, barWidth, barHeight);
+                x += barWidth + 1;
+            }
+        }
+
+        /* =======================================================================
+           7. UNIVERSAL OMNI-BAR LOGIC
+           ======================================================================= */
+        function handleOmniInput(e) {
+            const val = e.target.value.trim();
+            const lowerVal = val.toLowerCase();
+            const statusNode = document.getElementById('node-status');
+
+            // 1. Direct URL Mount
+            if (lowerVal.startsWith('http')) {
+                statusNode.innerText = 'EXTERNAL PAYLOAD MOUNTED';
+                const isVid = lowerVal.endsWith('.mp4') || lowerVal.endsWith('.webm');
+                
+                // Inject temporary track into queue array
+                const tempTrack = {
+                    id: 'TEMP_' + Date.now(),
+                    title: 'DIRECT_STREAM_PAYLOAD',
+                    type: isVid ? 'video' : 'audio',
+                    meta: 'EXTERNAL // OMNI-BAR',
+                    src: val,
+                    tags: '',
+                    vip: false
+                };
+                
+                queue.unshift(tempTrack); // Push to front
+                loadTrack(0, true);
+                e.target.value = ''; // clear bar
+                return;
+            }
+
+            // 2. Cypher Commands
+            if (lowerVal.startsWith('//')) {
+                if (lowerVal === '//blackroom' || lowerVal === '//secret' || lowerVal === '//vip') {
+                    statusNode.innerText = 'CYPHER ACCEPTED';
+                    openVipModal();
+                    e.target.value = '';
+                } else {
+                    statusNode.innerText = 'INVALID CYPHER';
+                }
+                return;
+            }
+
+            // 3. Grid Filter
+            statusNode.innerText = val ? 'FILTERING NODE' : 'NODE SECURE';
+            buildLibrary(lowerVal);
+        }
+
+        /* =======================================================================
+           8. MODALS & TRAY
+           ======================================================================= */
+        function toggleTray() { document.getElementById('side-tray').classList.toggle('open'); }
+        function openVipModal() { document.getElementById('vip-modal').classList.add('active'); toggleTray(); }
+        function closeVipModal() { document.getElementById('vip-modal').classList.remove('active'); }
+
+        // Boot
+        window.onload = () => { drawIdleCanvas(); initApp(); };
+    </script>
+</body>
+</html>

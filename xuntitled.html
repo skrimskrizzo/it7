@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>THE VAULT // AUDIO SUITE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #08080a;
+      color: #f0f0f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 30px 20px 120px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    header {
+      margin-bottom: 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #00ff66;
+      text-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+    }
+
+    .master-bar-container {
+      position: relative;
+      margin-bottom: 25px;
+      display: flex;
+      gap: 12px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: rgba(0, 255, 102, 0.02);
+      border: 1px solid #00ff66;
+      border-radius: 8px;
+      color: #fff;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      box-shadow: 0 0 10px rgba(0, 255, 102, 0.15);
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #00ff66;
+      box-shadow: 0 0 20px rgba(0, 255, 102, 0.4);
+      background: rgba(0, 255, 102, 0.05);
+    }
+
+    button.chaos-btn {
+      background: #00ff66;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 0 22px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 12px rgba(0, 255, 102, 0.3);
+    }
+
+    button.chaos-btn:hover {
+      background: #00cc52;
+      transform: translateY(-1px);
+      box-shadow: 0 0 20px rgba(0, 255, 102, 0.6);
+    }
+
+    .feed { display: flex; flex-direction: column; gap: 12px; }
+
+    .track-card {
+      background: rgba(20, 20, 25, 0.6);
+      border: 1px solid #00ff66;
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      backdrop-filter: blur(8px);
+      transition: border 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 0 8px rgba(0, 255, 102, 0.1);
+    }
+
+    .track-card:hover {
+      border-color: #00ff66;
+      box-shadow: 0 0 18px rgba(0, 255, 102, 0.35);
+    }
+
+    .track-details { display: flex; flex-direction: column; gap: 4px; }
+    .track-title { font-size: 1rem; font-weight: 500; color: #fff; }
+    .track-tags { font-size: 0.75rem; color: #888; letter-spacing: 0.5px; }
+
+    audio {
+      height: 32px;
+      filter: invert(0.9) hue-rotate(180deg);
+    }
+
+    .unlocked-tag {
+      font-size: 0.7rem;
+      color: #00ff66;
+      border: 1px solid #00ff66;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+      box-shadow: 0 0 6px rgba(0, 255, 102, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>// VAULT AUDIO TERMINAL</h1>
+  </header>
+
+  <div class="master-bar-container">
+    <input type="text" id="masterBar" placeholder="Search title, vibe, or enter master code..." onkeyup="handleMasterBar()">
+    <button class="chaos-btn" onclick="playRandom()">CHAOS SHUFFLE</button>
+  </div>
+
+  <div class="feed" id="trackFeed"></div>
+
+  <script>
+    const trackVault = [
+      {
+        title: "Nightmare Shift",
+        tags: "#phonk #raw",
+        url: "https://your-pcloud-direct-link-1.mp3",
+        secret: false
+      },
+      {
+        title: "Dystopian Underground V1",
+        tags: "#trap #dark",
+        url: "https://your-pcloud-direct-link-2.mp3",
+        secret: false
+      },
+      {
+        title: "UNRELEASED_CLASSIFIED_BOUNCE",
+        tags: "#classified #vip",
+        url: "https://your-pcloud-direct-link-secret.mp3",
+        secret: true
+      }
+    ];
+
+    let showSecrets = false;
+
+    function renderFeed(filter = "") {
+      const feed = document.getElementById("trackFeed");
+      feed.innerHTML = "";
+
+      trackVault.forEach(track => {
+        if (track.secret && !showSecrets) return;
+
+        const matchTitle = track.title.toLowerCase().includes(filter.toLowerCase());
+        const matchTags = track.tags.toLowerCase().includes(filter.toLowerCase());
+
+        if (matchTitle || matchTags) {
+          const card = document.createElement("div");
+          card.className = "track-card";
+          card.innerHTML = `
+            <div class="track-details">
+              <span class="track-title">
+                ${track.title}
+                ${track.secret ? '<span class="unlocked-tag">UNLOCKED</span>' : ''}
+              </span>
+              <span class="track-tags">${track.tags}</span>
+            </div>
+            <audio controls src="${track.url}"></audio>
+          `;
+          feed.appendChild(card);
+        }
+      });
+    }
+
+    function handleMasterBar() {
+      const query = document.getElementById("masterBar").value.trim().toLowerCase();
+
+      if (query === "unlock" || query === "overthrone") {
+        showSecrets = true;
+      }
+
+      renderFeed(query);
+    }
+
+    function playRandom() {
+      const visibleTracks = trackVault.filter(t => !t.secret || showSecrets);
+      const randomTrack = visibleTracks[Math.floor(Math.random() * visibleTracks.length)];
+      
+      const audios = document.querySelectorAll("audio");
+      audios.forEach(a => {
+        if (a.src === randomTrack.url) {
+          a.play();
+        } else {
+          a.pause();
+        }
+      });
+    }
+
+    renderFeed();
+  </script>
+</body>
+</html>

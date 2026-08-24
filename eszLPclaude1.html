@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en" class="motion-safe:scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>E</title>
+<meta name="description" content="Official home of E$Z — dystopian slime-trap, dark dubstep, and gooey terror-Twonk. Enter the Slime-Vault, browse Bloodline Beats, step into INFINIUM Recordings, or open the Hexcension grimoire." />
+<meta name="theme-color" content="#07050A" />
+<meta property="og:title" content="E$Z — Dark Wizard of Bass" />
+<meta property="og:description" content="Dystopian slime-trap. Dark dubstep. Gooey terror-Twonk. Four gates into the void." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23A6FF3D'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&family=Unbounded:wght@500;700;800;900&display=swap" rel="stylesheet" />
+
+<!-- Tailwind v4 browser build — used for layout, spacing and responsive structure only.
+     All brand colors, type assignments and interactive states live in hand-written CSS
+     below, deliberately kept independent of the CDN's runtime scanning behavior. -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.185.1/build/three.module.js"
+  }
+}
+</script>
+
+<!-- Safe stub, defined synchronously before the module script runs. If the WebGL module
+     fails to load at all (network/CDN failure), this guarantees window.__slimeAPI always
+     exists so later scripts never throw calling into it. -->
+<script>window.__slimeAPI = { ready: false, setScrollProgress: function () {} };</script>
+
+<style>
+  :root{
+    --c-void:#07050A;
+    --c-void-2:#0B0710;
+    --c-murk:#150E1F;
+    --c-murk-2:#1E1329;
+    --c-line:rgba(237,231,220,0.09);
+    --c-line-bright:rgba(237,231,220,0.22);
+    --c-bone:#EDE7DC;
+    --c-bone-dim:#9A93A4;
+    --c-slime:#A6FF3D;
+    --c-slime-glow:#C8FF80;
+    --c-blood:#E23A56;
+    --c-venom:#B168FF;
+    --c-relic:#E0A94E;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{background:var(--c-void);color:var(--c-bone);}
+  body{
+    font-family:'Hanken Grotesk',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    cursor:auto;
+  }
+  body.scroll-locked{overflow:hidden;}
+  ::selection{background:var(--c-slime);color:var(--c-void);}
+
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--c-void);}
+  ::-webkit-scrollbar-thumb{background:var(--c-murk-2);border-radius:6px;border:2px solid var(--c-void);}
+  ::-webkit-scrollbar-thumb:hover{background:var(--c-slime-dim,#4C7A22);}
+
+  a{color:inherit;text-decoration:none;}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline:2px solid var(--c-slime);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  .font-display{font-family:'Unbounded',sans-serif;}
+  .font-mono{font-family:'Space Mono',monospace;}
+
+  /* ---------- Background layers ---------- */
+  .bg-fallback{
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(60% 50% at 20% 15%, rgba(168,63,255,0.16), transparent 60%),
+      radial-gradient(55% 55% at 85% 80%, rgba(166,255,61,0.10), transparent 60%),
+      radial-gradient(120% 90% at 50% 100%, rgba(20,13,31,0.9), var(--c-void) 70%);
+    background-size:140% 140%,140% 140%,100% 100%;
+    background-position:0% 0%,100% 100%,0 0;
+    animation:bgDrift 22s ease-in-out infinite alternate;
+  }
+  @keyframes bgDrift{
+    0%{background-position:0% 0%,100% 100%,0 0;}
+    100%{background-position:15% 10%,85% 90%,0 0;}
+  }
+  #webgl-bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;}
+
+  /* ---------- Custom cursor ---------- */
+  #cursor-dot,#cursor-ring{
+    position:fixed;top:0;left:0;border-radius:50%;
+    pointer-events:none;opacity:0;z-index:100;
+  }
+  #cursor-dot{width:7px;height:7px;margin-left:-3.5px;margin-top:-3.5px;background:var(--c-bone);}
+  #cursor-ring{width:34px;height:34px;margin-left:-17px;margin-top:-17px;border:1.5px solid var(--c-slime);}
+  body.custom-cursor-active #cursor-dot,body.custom-cursor-active #cursor-ring{opacity:0.9;}
+  body.custom-cursor-active,body.custom-cursor-active a,body.custom-cursor-active button{cursor:none;}
+
+  /* ---------- Eyebrow / section heads ---------- */
+  .eyebrow{
+    display:inline-flex;align-items:center;
+    font-family:'Space Mono',monospace;font-size:0.72rem;
+    letter-spacing:0.22em;text-transform:uppercase;color:var(--c-slime);
+  }
+  .eyebrow::before{content:'';display:inline-block;width:18px;height:1px;background:currentColor;margin-right:10px;}
+  .section-title{font-family:'Unbounded',sans-serif;font-weight:800;color:var(--c-bone);
+    font-size:clamp(1.9rem,4.4vw,3.2rem);line-height:1.05;letter-spacing:-0.01em;margin-top:0.9rem;}
+  .section-desc{color:var(--c-bone-dim);font-size:1.05rem;line-height:1.6;max-width:38rem;margin-top:1rem;}
+
+  /* ---------- Nav ---------- */
+  #site-nav{
+    background:rgba(7,5,10,0);
+    border-bottom:1px solid transparent;
+    backdrop-filter:blur(0px);
+    transition:background-color .4s ease,border-color .4s ease,backdrop-filter .4s ease;
+  }
+  #site-nav.is-scrolled{
+    background:rgba(7,5,10,0.72);
+    border-bottom:1px solid var(--c-line);
+    backdrop-filter:blur(16px);
+  }
+  .brand-mark{font-family:'Unbounded',sans-serif;font-weight:800;font-size:1.15rem;letter-spacing:0.02em;color:var(--c-bone);}
+  .brand-mark svg{color:var(--c-slime);animation:brandPulse 3.4s ease-in-out infinite;}
+  @keyframes brandPulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.1);opacity:0.75;}}
+  .nav-links a{
+    font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.16em;
+    color:var(--c-bone-dim);transition:color .25s ease;
+  }
+  .nav-links a:hover{color:var(--c-slime);}
+  #tray-toggle,#menu-toggle,#tray-close,#menu-close{color:var(--c-bone-dim);transition:color .25s ease;}
+  #tray-toggle:hover,#menu-toggle:hover,#tray-close:hover,#menu-close:hover{color:var(--c-slime);}
+
+  /* ---------- Buttons ---------- */
+  .cta-primary,.cta-secondary,.cta-ghost{
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;
+    white-space:nowrap;transition:background-color .3s ease,border-color .3s ease,color .3s ease,box-shadow .3s ease;
+  }
+  .cta-primary{
+    background:var(--c-slime);color:var(--c-void);padding:1rem 1.9rem;border-radius:999px;font-weight:700;
+    box-shadow:0 0 0 0 rgba(166,255,61,0.5);
+  }
+  .cta-primary:hover{box-shadow:0 0 32px 2px rgba(166,255,61,0.45);}
+  .cta-secondary{
+    background:transparent;color:var(--c-bone);padding:1rem 1.9rem;border-radius:999px;
+    border:1px solid var(--c-line-bright);
+  }
+  .cta-secondary:hover{border-color:var(--c-slime);color:var(--c-slime);}
+  .cta-ghost{
+    color:var(--c-bone);padding:0.62rem 1.2rem;border-radius:999px;border:1px solid var(--c-line-bright);
+  }
+  .cta-ghost:hover{border-color:var(--c-slime);color:var(--c-slime);}
+
+  /* ---------- Mobile menu ---------- */
+  .mobile-menu{
+    position:fixed;inset:0;z-index:65;background:var(--c-void);
+    opacity:0;pointer-events:none;transition:opacity .4s ease;
+  }
+  .mobile-menu.is-open{opacity:1;pointer-events:auto;}
+  .mobile-menu-inner{transform:translateY(14px);transition:transform .45s ease;}
+  .mobile-menu.is-open .mobile-menu-inner{transform:translateY(0);}
+  .mobile-menu nav a{
+    font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.6rem,7vw,2.4rem);
+    color:var(--c-bone);display:block;
+  }
+  .mobile-menu nav a:hover{color:var(--c-slime);}
+  .mobile-menu .mm-sub a{font-family:'Space Mono',monospace;font-size:0.95rem;letter-spacing:0.08em;color:var(--c-bone-dim);}
+  .mobile-menu .mm-sub a:hover{color:var(--c-slime);}
+
+  /* ---------- Side tray ---------- */
+  .tray-overlay{
+    position:fixed;inset:0;z-index:60;background:rgba(7,5,10,0.62);backdrop-filter:blur(2px);
+    opacity:0;pointer-events:none;transition:opacity .4s ease;
+  }
+  .tray-overlay.is-open{opacity:1;pointer-events:auto;}
+  .tray-panel{
+    position:fixed;top:0;right:0;bottom:0;z-index:70;width:min(22rem,88vw);
+    background:rgba(21,14,31,0.92);backdrop-filter:blur(18px);
+    border-left:1px solid var(--c-line);
+    transform:translateX(100%);transition:transform .55s cubic-bezier(.16,1,.3,1);
+  }
+  .tray-panel.is-open{transform:translateX(0);}
+  .tray-links a{
+    display:flex;align-items:center;gap:0.85rem;
+    font-family:'Space Mono',monospace;font-size:0.85rem;letter-spacing:0.06em;
+    color:var(--c-bone-dim);padding:0.9rem 0;border-bottom:1px solid var(--c-line);transition:color .25s ease;
+  }
+  .tray-links a:hover{color:var(--c-slime);}
+  .tray-links li:last-child a{border-bottom:none;}
+  .tray-links svg{flex-shrink:0;color:var(--c-slime);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;min-height:100vh;min-height:100svh;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  }
+  .line-mask{overflow:hidden;display:block;}
+  .line-inner{display:block;}
+  .hero-title{
+    font-family:'Unbounded',sans-serif;font-weight:900;color:var(--c-bone);
+    font-size:clamp(4rem,17vw,11.5rem);line-height:0.86;letter-spacing:-0.015em;
+    text-shadow:0 0 60px rgba(166,255,61,0.22);
+  }
+  .hero-sub{
+    font-family:'Unbounded',sans-serif;font-weight:600;color:var(--c-slime);
+    font-size:clamp(0.95rem,2vw,1.3rem);letter-spacing:0.08em;margin-top:0.6rem;
+  }
+  .hero-desc{color:var(--c-bone-dim);font-size:1.08rem;line-height:1.65;max-width:34rem;margin-top:1.6rem;}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2.4rem;}
+  .scroll-cue{position:absolute;bottom:2.4rem;left:50%;transform:translateX(-50%);width:1px;height:52px;background:var(--c-line-bright);overflow:hidden;}
+  .scroll-cue span{position:absolute;top:-50%;left:0;width:100%;height:50%;background:var(--c-slime);animation:scrollcue 2.4s ease-in-out infinite;}
+  @keyframes scrollcue{0%{top:-50%;}70%{top:100%;}100%{top:100%;}}
+
+  /* ---------- Gate cards ---------- */
+  .gate-card{
+    position:relative;display:flex;flex-direction:column;gap:1rem;
+    background:var(--c-murk);border:1px solid var(--c-line);border-radius:1.5rem;
+    padding:2.1rem;transition:border-color .35s ease,box-shadow .35s ease,background-color .35s ease;
+  }
+  .gate-icon{
+    width:52px;height:52px;display:flex;align-items:center;justify-content:center;
+    border-radius:1rem;background:var(--c-void-2);color:var(--c-bone-dim);
+    transition:color .35s ease;
+  }
+  .gate-name{font-family:'Unbounded',sans-serif;font-weight:700;font-size:1.3rem;color:var(--c-bone);}
+  .gate-desc{color:var(--c-bone-dim);font-size:0.95rem;line-height:1.55;flex-grow:1;}
+  .gate-cta{font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--c-bone-dim);transition:color .35s ease,gap .35s ease;display:inline-flex;align-items:center;gap:0.4rem;}
+
+  .gate-card[data-accent="slime"]:hover{border-color:var(--c-slime);background:var(--c-murk-2);box-shadow:0 24px 60px -28px rgba(166,255,61,0.45);}
+  .gate-card[data-accent="slime"]:hover .gate-icon,.gate-card[data-accent="slime"]:hover .gate-cta{color:var(--c-slime);}
+  .gate-card[data-accent="blood"]:hover{border-color:var(--c-blood);background:var(--c-murk-2);box-shadow:0 24px 60px -28px rgba(226,58,86,0.4);}
+  .gate-card[data-accent="blood"]:hover .gate-icon,.gate-card[data-accent="blood"]:hover .gate-cta{color:var(--c-blood);}
+  .gate-card[data-accent="venom"]:hover{border-color:var(--c-venom);background:var(--c-murk-2);box-shadow:0 24px 60px -28px rgba(177,104,255,0.4);}
+  .gate-card[data-accent="venom"]:hover .gate-icon,.gate-card[data-accent="venom"]:hover .gate-cta{color:var(--c-venom);}
+  .gate-card[data-accent="relic"]:hover{border-color:var(--c-relic);background:var(--c-murk-2);box-shadow:0 24px 60px -28px rgba(224,169,78,0.4);}
+  .gate-card[data-accent="relic"]:hover .gate-icon,.gate-card[data-accent="relic"]:hover .gate-cta{color:var(--c-relic);}
+  .gate-card:hover .gate-cta{gap:0.7rem;}
+
+  /* ---------- Signal ---------- */
+  .signal-cell{
+    border:1px solid var(--c-line);border-radius:1.25rem;padding:1.8rem;
+    transition:border-color .3s ease,background-color .3s ease;
+  }
+  .signal-cell:hover{border-color:var(--c-line-bright);background:var(--c-murk);}
+  .signal-value{display:block;font-family:'Space Mono',monospace;font-weight:700;font-size:clamp(1.6rem,3.4vw,2.4rem);color:var(--c-bone);}
+  .signal-label{display:block;margin-top:0.5rem;font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--c-bone-dim);}
+
+  /* ---------- Access ---------- */
+  .access-form input[type="email"]{
+    width:100%;background:var(--c-murk);border:1px solid var(--c-line-bright);color:var(--c-bone);
+    font-family:'Space Mono',monospace;font-size:0.9rem;padding:1rem 1.2rem;border-radius:999px;
+  }
+  .access-form input[type="email"]::placeholder{color:var(--c-bone-dim);}
+  .access-form input[type="email"]:focus{border-color:var(--c-slime);outline:none;}
+  .form-status{font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.04em;min-height:1.2em;margin-top:0.9rem;}
+  .form-status.is-success{color:var(--c-slime);}
+  .form-status.is-error{color:var(--c-blood);}
+  .form-status.is-pending{color:var(--c-bone-dim);}
+
+  .access-preview{position:relative;border:1px solid var(--c-line);border-radius:1.5rem;padding:2rem;background:var(--c-murk);overflow:hidden;}
+  .preview-lock{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:64px;height:64px;display:flex;align-items:center;justify-content:center;
+    color:var(--c-relic);background:rgba(7,5,10,0.55);border-radius:50%;
+    transition:opacity .6s ease,transform .6s ease;z-index:2;
+  }
+  .preview-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:0.9rem 0;border-bottom:1px solid var(--c-line);filter:blur(6px);opacity:0.7;transition:filter .6s ease,opacity .6s ease;}
+  .preview-row:last-child{border-bottom:none;}
+  .preview-row span{display:block;height:0.65rem;border-radius:999px;background:var(--c-line-bright);}
+  .preview-row span:first-child{width:60%;}
+  .preview-row span:last-child{width:15%;}
+  .access-panel.is-unlocked .preview-row{filter:blur(0);opacity:0.9;}
+  .access-panel.is-unlocked .preview-lock{opacity:0;transform:translate(-50%,-50%) scale(0.8);}
+
+  /* ---------- Footer ---------- */
+  .site-footer{border-top:1px solid var(--c-line);}
+  .footer-links a{font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.08em;color:var(--c-bone-dim);transition:color .25s ease;}
+  .footer-links a:hover{color:var(--c-slime);}
+  .footer-meta{font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--c-bone-dim);}
+
+  @media (prefers-reduced-motion: reduce){
+    .bg-fallback,.brand-mark svg,.scroll-cue span{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor-dot" aria-hidden="true"></div>
+<div id="cursor-ring" aria-hidden="true"></div>
+
+<div class="bg-fallback" aria-hidden="true"></div>
+<canvas id="webgl-bg" aria-hidden="true"></canvas>
+
+<header id="site-nav" class="fixed top-0 inset-x-0 z-50">
+  <div class="mx-auto max-w-7xl px-6 md:px-10 h-20 flex items-center justify-between">
+    <a href="#hero" class="brand-mark flex items-center gap-2.5" aria-label="E$Z — home">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 11 5 15.5C5 19.6 8.13 22 12 22C15.87 22 19 19.6 19 15.5C19 11 12 2 12 2Z" fill="currentColor"/></svg>
+      <span>E$Z</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-9 nav-links" aria-label="Primary">
+      <a href="#portals">Realm</a>
+      <a href="#signal">Signal</a>
+      <a href="#access">Access</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href="slime-vault.html" class="cta-ghost magnetic hidden sm:inline-flex">Enter the Vault</a>
+      <button id="tray-toggle" class="p-2" aria-label="Open connect panel" aria-expanded="false" aria-controls="side-tray">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="8.3" cy="14.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.7" cy="14.2" r="1.1" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button id="menu-toggle" class="p-2 md:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu" aria-hidden="true">
+  <div class="mobile-menu-inner h-full flex flex-col justify-between px-8 py-24 max-w-md mx-auto">
+    <button id="menu-close" class="absolute top-6 right-6 p-2" aria-label="Close menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+    </button>
+    <nav class="flex flex-col gap-5" aria-label="Mobile primary">
+      <a href="#portals">Realm</a>
+      <a href="#signal">Signal</a>
+      <a href="#access">Access</a>
+    </nav>
+    <nav class="mm-sub flex flex-col gap-4 mt-10" aria-label="Mobile gates">
+      <a href="slime-vault.html">The Slime-Vault</a>
+      <a href="beats.html">Bloodline Beats</a>
+      <a href="infinium.html">INFINIUM Recordings</a>
+      <a href="hexcension.html">Hexcension</a>
+    </nav>
+    <a href="slime-vault.html" class="cta-primary mt-10 w-full">Enter the Vault</a>
+  </div>
+</div>
+
+<div id="tray-overlay" class="tray-overlay" aria-hidden="true"></div>
+<aside id="side-tray" class="tray-panel" aria-hidden="true" aria-label="Other ways to connect">
+  <div class="tray-header flex items-center justify-between px-7 pt-7 pb-4">
+    <span class="eyebrow">Other Frequencies</span>
+    <button id="tray-close" class="p-2" aria-label="Close panel">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+    </button>
+  </div>
+  <!-- Replace hrefs below with the real handles/number before publishing -->
+  <ul class="tray-links px-7">
+    <li><a href="https://facebook.com/ezofficial" target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M15 8.5h-2a1.5 1.5 0 0 0-1.5 1.5v2H15l-.5 3H11.5v6h-3v-6H7v-3h1.5v-2A4 4 0 0 1 12.5 5H15v3.5Z"/></svg>
+      Facebook
+    </a></li>
+    <li><a href="https://tiktok.com/@ezofficial" target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4v10.2a3.3 3.3 0 1 1-3.3-3.3c.3 0 .6 0 .9.1"/><path d="M14 4c.4 2.2 2 3.8 4.2 4.1"/></svg>
+      TikTok
+    </a></li>
+    <li><a href="https://snapchat.com/add/ezofficial" target="_blank" rel="noopener noreferrer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4c-2.8 0-4.6 2-4.6 4.7 0 1 .1 1.9-.2 2.4-.3.6-1.4.9-1.4 1.5s.9.9 1.7 1.1c.2 1 .6 1.4 1 1.5.1.5-.3 1-1.3 1.2M12 4c2.8 0 4.6 2 4.6 4.7 0 1-.1 1.9.2 2.4.3.6 1.4.9 1.4 1.5s-.9.9-1.7 1.1c-.2 1-.6 1.4-1 1.5-.1.5.3 1 1.3 1.2M9.3 16.4c.6.9 1.5 1.6 2.7 1.6s2.1-.7 2.7-1.6"/></svg>
+      Snapchat
+    </a></li>
+    <li><a href="mailto:contact@ezmusic.io">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
+      Email
+    </a></li>
+    <li><a href="sms:+15555550100">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12a8 5.5 0 1 1 3 6.3L4 20l1.2-3.4A8 5.5 0 0 1 4 12Z"/></svg>
+      Direct Text
+    </a></li>
+  </ul>
+</aside>
+
+<main class="relative z-10">
+
+  <section id="hero" class="hero px-6 md:px-10">
+    <div class="max-w-7xl mx-auto w-full">
+      <p class="eyebrow"><span class="line-mask"><span class="line-inner" data-reveal="line">Frequency: Unknown — Origin: Beneath</span></span></p>
+      <h1 class="hero-title">
+        <span class="line-mask"><span class="line-inner" data-reveal="line">E$Z</span></span>
+      </h1>
+      <p class="hero-sub">
+        <span class="line-mask"><span class="line-inner" data-reveal="line">Sovereign of the Slime Throne</span></span>
+      </p>
+      <p class="hero-desc">Dubstep bent into slime-trap. Grime fused with gangster-rap venom. Dark wizard sound design, engineered to hijack a room's nervous system one gooey low-end drop at a time.</p>
+      <div class="hero-cta">
+        <a href="slime-vault.html" class="cta-primary magnetic">Enter the Vault</a>
+        <a href="#portals" class="cta-secondary magnetic">Hear the Prophecy</a>
+      </div>
+    </div>
+    <div class="scroll-cue" aria-hidden="true"><span></span></div>
+  </section>
+
+  <section id="portals" class="portals px-6 md:px-10 py-28 md:py-36">
+    <div class="max-w-7xl mx-auto">
+      <div class="section-head max-w-2xl" data-reveal="up">
+        <p class="eyebrow">The Realm</p>
+        <h2 class="section-title">Four Gates Into The Void</h2>
+        <p class="section-desc">Each gate opens onto a different chamber of the operation. Choose carefully — or don't.</p>
+      </div>
+
+      <div class="gate-grid grid grid-cols-1 md:grid-cols-2 gap-6 mt-14">
+        <a href="slime-vault.html" class="gate-card" data-accent="slime">
+          <span class="gate-icon">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 4C16 4 7 15 7 20.5C7 25.7 11.1 29 16 29C20.9 29 25 25.7 25 20.5C25 15 16 4 16 4Z"/><path d="M13.5 16.5v8l7-4-7-4Z" fill="currentColor" stroke="none"/></svg>
+          </span>
+          <span class="gate-name">The Slime-Vault</span>
+          <span class="gate-desc">Every finished transmission. Daily drops, visual rites, and the full archive — updated whenever the frequency allows.</span>
+          <span class="gate-cta">Descend <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a href="beats.html" class="gate-card" data-accent="blood">
+          <span class="gate-icon">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 13l4 4 6-8 6 8 4-4-2 11H8L6 13Z"/><line x1="11" y1="27" x2="11" y2="24"/><line x1="16" y1="27" x2="16" y2="22"/><line x1="21" y1="27" x2="21" y2="25"/></svg>
+          </span>
+          <span class="gate-name">Bloodline Beats</span>
+          <span class="gate-desc">Instrumentals forged for rappers who spit over blood and static. License the sound of the throne.</span>
+          <span class="gate-cta">Browse the Armory <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a href="infinium.html" class="gate-card" data-accent="venom">
+          <span class="gate-icon">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 12c-3 0-5 2-5 4.5S6 21 9 21c3.5 0 5.5-8 9-8 3 0 5 2 5 4.5s-2 4.5-5 4.5c-3.5 0-5.5-8-9-8Z"/></svg>
+          </span>
+          <span class="gate-name">INFINIUM Recordings</span>
+          <span class="gate-desc">The label. Custom sound design, mixing and mastering for artists who refuse to sound ordinary.</span>
+          <span class="gate-cta">Enter the Label <span aria-hidden="true">→</span></span>
+        </a>
+
+        <a href="hexcension.html" class="gate-card" data-accent="relic">
+          <span class="gate-icon">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="4"/><line x1="16" y1="1" x2="16" y2="5"/><line x1="16" y1="27" x2="16" y2="31"/><line x1="1" y1="16" x2="5" y2="16"/><line x1="27" y1="16" x2="31" y2="16"/><line x1="8.5" y1="8.5" x2="11" y2="11"/><line x1="21" y1="21" x2="23.5" y2="23.5"/><line x1="23.5" y1="8.5" x2="21" y2="11"/><line x1="11" y1="21" x2="8.5" y2="23.5"/></svg>
+          </span>
+          <span class="gate-name">Hexcension</span>
+          <span class="gate-desc">Sigil-coded frequency work. Audio spellcraft engineered to bend a room's chemistry.</span>
+          <span class="gate-cta">Open the Grimoire <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="signal" class="signal px-6 md:px-10 py-20">
+    <div class="max-w-7xl mx-auto">
+      <p class="eyebrow" data-reveal="up">Signal Readout</p>
+      <div class="signal-grid grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <div class="signal-cell" data-reveal="up">
+          <span class="signal-value" data-count="40" data-suffix="+">40+</span>
+          <span class="signal-label">Tracks Transmitted</span>
+        </div>
+        <div class="signal-cell" data-reveal="up">
+          <span class="signal-value">128–175</span>
+          <span class="signal-label">BPM Range</span>
+        </div>
+        <div class="signal-cell" data-reveal="up">
+          <span class="signal-value" data-count="128000" data-suffix="+">128,000+</span>
+          <span class="signal-label">Listeners Assimilated</span>
+        </div>
+        <div class="signal-cell" data-reveal="up">
+          <span class="signal-value">∞</span>
+          <span class="signal-label">Loops Rendered</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="access" class="access px-6 md:px-10 py-28 md:py-36">
+    <div class="access-panel max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
+      <div class="access-copy">
+        <p class="eyebrow" data-reveal="up">Classified — Access Tier: Locked</p>
+        <h2 class="section-title" data-reveal="up">The Inner Circle</h2>
+        <p class="section-desc" data-reveal="up">Unreleased frequencies. Early passage to drops before the vault opens. Rites not fit for public transmission. Sign the ledger below.</p>
+
+        <!-- Replace FORM_ENDPOINT in the script below with your real Formspree (or similar) endpoint. -->
+        <form id="access-form" class="access-form mt-8 max-w-md" data-reveal="up" novalidate>
+          <div class="form-row flex flex-col sm:flex-row gap-3">
+            <label for="access-email" class="sr-only">Email address</label>
+            <input id="access-email" name="email" type="email" required placeholder="your@frequency.com" autocomplete="email" />
+            <button type="submit" class="cta-primary magnetic shrink-0">Request Access</button>
+          </div>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="access-preview" aria-hidden="true">
+        <div class="preview-lock">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+        </div>
+        <div class="preview-row"><span></span><span></span></div>
+        <div class="preview-row"><span></span><span></span></div>
+        <div class="preview-row"><span></span><span></span></div>
+        <div class="preview-row"><span></span><span></span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer px-6 md:px-10 py-12">
+  <div class="footer-inner max-w-7xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <a href="#hero" class="brand-mark flex items-center gap-2.5">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C12 2 5 11 5 15.5C5 19.6 8.13 22 12 22C15.87 22 19 19.6 19 15.5C19 11 12 2 12 2Z" fill="currentColor"/></svg>
+      <span>E$Z</span>
+    </a>
+    <nav class="footer-links flex flex-wrap gap-x-6 gap-y-2" aria-label="Footer">
+      <a href="slime-vault.html">Slime-Vault</a>
+      <a href="beats.html">Bloodline Beats</a>
+      <a href="infinium.html">INFINIUM</a>
+      <a href="hexcension.html">Hexcension</a>
+    </nav>
+    <p class="footer-meta">© 2026 E$Z. All rites reserved.</p>
+  </div>
+</footer>
+
+<!-- THREE_JS_MODULE_SCRIPT_PLACEHOLDER -->
+
+<!-- GSAP_UI_SCRIPT_PLACEHOLDER -->
+
+</body>
+</html>
+    

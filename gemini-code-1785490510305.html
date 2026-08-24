@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinematic Web Audio Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background-color: #08080a;
+      color: #f0f0f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    #bg-blur {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-size: cover;
+      background-position: center;
+      filter: blur(60px) brightness(0.25);
+      z-index: 0;
+      transition: background-image 0.5s ease;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .player-card {
+      position: relative;
+      z-index: 2;
+      width: 90%;
+      max-width: 440px;
+      background: rgba(18, 18, 24, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 229, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .artwork-container {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #121212;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .artwork-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .track-info {
+      text-align: center;
+    }
+    .track-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .track-artist {
+      font-size: 0.95rem;
+      color: #a0a0ab;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    button {
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.1s ease, color 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.92);
+    }
+    .btn-play {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #00e5ff;
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+    }
+    .btn-play:hover {
+      background: #33ebff;
+      box-shadow: 0 0 30px rgba(0, 229, 255, 0.7);
+    }
+    .add-track-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 15px;
+    }
+    input {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px;
+      color: #fff;
+      font-size: 0.85rem;
+    }
+    input:focus {
+      border-color: #00e5ff;
+      outline: none;
+    }
+    .btn-add {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .btn-add:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="bg-blur"></div>
+  <canvas id="visualizer"></canvas>
+
+  <div class="player-card" id="card">
+    <div class="artwork-container">
+      <img id="artwork" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop" alt="Artwork">
+    </div>
+
+    <div class="track-info">
+      <div class="track-title" id="title">Select or Add a Track</div>
+      <div class="track-artist" id="artist">Cinematic Vault</div>
+    </div>
+
+    <div class="controls">
+      <button id="prevBtn" title="Previous">
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button class="btn-play" id="playBtn" title="Play/Pause">
+        <svg id="playIcon" width="28" height="28" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button id="nextBtn" title="Next">
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24"><path d="M16 18h2V6h-2zM6 18l8.5-6L6 6z"/></svg>
+      </button>
+    </div>
+
+    <div class="add-track-form">
+      <input type="text" id="inputTitle" placeholder="Track Title">
+      <input type="text" id="inputArtist" placeholder="Artist Name">
+      <input type="text" id="inputAudioUrl" placeholder="Audio Direct Link (MP3/WAV)">
+      <input type="text" id="inputCoverUrl" placeholder="Cover Artwork Image URL">
+      <button class="btn-add" id="addBtn">Add Track to Vault</button>
+    </div>
+  </div>
+
+  <audio id="audio" crossorigin="anonymous"></audio>
+
+  <script>
+    const playlist = [
+      {
+        title: "Dystopian Echoes",
+        artist: "Vault Soundscape",
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        coverUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop"
+      }
+    ];
+
+    let currentTrackIndex = 0;
+    let audioCtx, analyser, dataArray, source;
+    let isInitialized = false;
+
+    const audio = document.getElementById('audio');
+    const playBtn = document.getElementById('playBtn');
+    const playIcon = document.getElementById('playIcon');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const titleEl = document.getElementById('title');
+    const artistEl = document.getElementById('artist');
+    const artworkEl = document.getElementById('artwork');
+    const bgBlur = document.getElementById('bg-blur');
+    const card = document.getElementById('card');
+    const canvas = document.getElementById('visualizer');
+    const ctx = canvas.getContext('2d');
+
+    function loadTrack(index) {
+      const track = playlist[index];
+      titleEl.innerText = track.title;
+      artistEl.innerText = track.artist;
+      artworkEl.src = track.coverUrl;
+      bgBlur.style.backgroundImage = `url('${track.coverUrl}')`;
+      audio.src = track.audioUrl;
+    }
+
+    function initAudio() {
+      if (isInitialized) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      source = audioCtx.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      dataArray = new Uint8Array(analyser.frequencyBinCount);
+      isInitialized = true;
+    }
+
+    playBtn.addEventListener('click', () => {
+      initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (audio.paused) {
+        audio.play();
+        playIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+      } else {
+        audio.pause();
+        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+      }
+    });
+
+    prevBtn.addEventListener('click', () => {
+      currentTrackIndex = (currentTrackIndex - 1 + playlist.length) % playlist.length;
+      loadTrack(currentTrackIndex);
+      if (!audio.paused) audio.play();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      currentTrackIndex = (currentTrackIndex + 1) % playlist.length;
+      loadTrack(currentTrackIndex);
+      if (!audio.paused) audio.play();
+    });
+
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const title = document.getElementById('inputTitle').value.trim();
+      const artist = document.getElementById('inputArtist').value.trim();
+      const audioUrl = document.getElementById('inputAudioUrl').value.trim();
+      const coverUrl = document.getElementById('inputCoverUrl').value.trim();
+
+      if (title && audioUrl) {
+        playlist.push({
+          title,
+          artist: artist || 'Unknown',
+          audioUrl,
+          coverUrl: coverUrl || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop'
+        });
+        currentTrackIndex = playlist.length - 1;
+        loadTrack(currentTrackIndex);
+        if (isInitialized) audio.play();
+        document.getElementById('inputTitle').value = '';
+        document.getElementById('inputArtist').value = '';
+        document.getElementById('inputAudioUrl').value = '';
+        document.getElementById('inputCoverUrl').value = '';
+      }
+    });
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function renderVisualizer() {
+      requestAnimationFrame(renderVisualizer);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!isInitialized) return;
+
+      analyser.getByteFrequencyData(dataArray);
+
+      let bassSum = 0;
+      for (let i = 0; i < 20; i++) {
+        bassSum += dataArray[i];
+      }
+      let bassAvg = bassSum / 20;
+
+      // Bass impact shake effect
+      if (bassAvg > 200) {
+        let shake = (bassAvg - 200) * 0.1;
+        card.style.transform = `translate(${(Math.random() - 0.5) * shake}px, ${(Math.random() - 0.5) * shake}px) scale(${1 + bassAvg * 0.0003})`;
+      } else {
+        card.style.transform = `scale(1)`;
+      }
+
+      // Circular audio-reactive pulse visualizer
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      const radius = 180 + bassAvg * 0.3;
+      const bars = dataArray.length;
+
+      ctx.save();
+      ctx.translate(centerX, centerY);
+
+      for (let i = 0; i < bars; i++) {
+        const barHeight = (dataArray[i] / 255) * 120;
+        const rad = (Math.PI * 2 / bars) * i;
+        const x = Math.cos(rad) * radius;
+        const y = Math.sin(rad) * radius;
+
+        const hue = (i * 2 + bassAvg) % 360;
+        ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(Math.cos(rad) * (radius + barHeight), Math.sin(rad) * (radius + barHeight));
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    loadTrack(0);
+    renderVisualizer();
+  </script>
+</body>
+</html>

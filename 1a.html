@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>HOLLOW POINT HANDSHAKE — OVERTHRONE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+/* ============================================================
+   🔧 EDIT ZONE: COLORS, FONTS, GLOW
+   ============================================================ */
+:root {
+  --neon-green: #39ff14;
+  --neon-purple: #b026ff;
+  --neon-cyan: #00fff7;
+  --neon-pink: #ff007f;
+  --toxic: #7fff00;
+  --blood: #ff003c;
+  --bg-deep: #05020a;
+  --glass: rgba(10, 5, 25, 0.55);
+  --border-glow: rgba(57, 255, 20, 0.4);
+}
+
+/* ============================================================
+   RESET + BASE
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Courier New', monospace;
+  color: var(--neon-green);
+  background: var(--bg-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* ============================================================
+   ️ BACKGROUND IMAGE
+   ============================================================ */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  background: url('https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/1782681152832.png') center/cover no-repeat;
+  filter: saturate(1.4) contrast(1.2) brightness(0.7);
+  z-index: 0;
+  animation: bgPulse 8s ease-in-out infinite alternate;
+}
+@keyframes bgPulse {
+  0%   { filter: saturate(1.3) contrast(1.15) brightness(0.65) hue-rotate(0deg); }
+  100% { filter: saturate(1.6) contrast(1.3)  brightness(0.75) hue-rotate(15deg); }
+}
+
+/* Scan lines overlay */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,0,0,0.25) 0px,
+    rgba(0,0,0,0.25) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: multiply;
+}
+
+/* Vignette */
+.vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.85) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Floating alien runes */
+.rune {
+  position: fixed;
+  color: var(--neon-green);
+  font-size: 28px;
+  opacity: 0.25;
+  text-shadow: 0 0 10px var(--neon-green);
+  animation: floatRune 14s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+  font-family: 'Segoe UI Symbol', sans-serif;
+}
+@keyframes floatRune {
+  0%   { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10%  { opacity: 0.3; }
+  90%  { opacity: 0.3; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+
+/* ============================================================
+   MAIN PLAYER CONTAINER
+   ============================================================ */
+.player {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 1100px);
+  max-height: 94vh;
+  background: var(--glass);
+  border: 1px solid var(--border-glow);
+  border-radius: 4px;
+  padding: 30px 40px;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    0 0 40px rgba(57,255,20,0.25),
+    0 0 80px rgba(176,38,255,0.2),
+    inset 0 0 60px rgba(0,0,0,0.6);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  overflow: hidden;
+}
+
+/* Glitchy corner brackets */
+.player::before, .player::after {
+  content: '';
+  position: absolute;
+  width: 40px; height: 40px;
+  border: 2px solid var(--neon-green);
+  pointer-events: none;
+}
+.player::before { top: 8px; left: 8px; border-right: none; border-bottom: none; }
+.player::after  { bottom: 8px; right: 8px; border-left: none; border-top: none; }
+
+/* ============================================================
+   LEFT: ARTWORK + TITLE
+   ============================================================ */
+.artwork-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.artwork {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid var(--neon-green);
+  box-shadow: 0 0 30px var(--neon-green), inset 0 0 30px rgba(57,255,20,0.3);
+  overflow: hidden;
+  background: #000;
+}
+.artwork img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.1) saturate(1.2);
+  transition: filter 0.4s;
+}
+.artwork:hover img { filter: contrast(1.2) saturate(1.5) brightness(1.1); }
+
+/* Slime drip overlay on artwork */
+.artwork::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 70%, rgba(57,255,20,0.15) 100%);
+  pointer-events: none;
+}
+
+/* Glitch title */
+.title {
+  text-align: center;
+}
+.title .group {
+  font-size: 14px;
+  letter-spacing: 6px;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px var(--neon-cyan);
+  margin-bottom: 6px;
+}
+.title .album {
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #fff;
+  text-shadow:
+    0 0 10px var(--neon-green),
+    0 0 20px var(--neon-green),
+    0 0 40px var(--neon-purple);
+  position: relative;
+  animation: glitch 4s infinite;
+}
+@keyframes glitch {
+  0%, 92%, 100% { transform: translate(0); text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green), 0 0 40px var(--neon-purple); }
+  93% { transform: translate(-2px, 1px); text-shadow: 3px 0 var(--neon-pink), -3px 0 var(--neon-cyan); }
+  95% { transform: translate(2px, -1px); text-shadow: -3px 0 var(--neon-pink), 3px 0 var(--neon-cyan); }
+  97% { transform: translate(-1px, -1px); }
+}
+
+/* ============================================================
+   RIGHT: CONTROLS + TRACKLIST + VISUALIZER
+   ============================================================ */
+.controls-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Visualizer canvas */
+.visualizer {
+  width: 100%;
+  height: 90px;
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--neon-purple);
+  box-shadow: 0 0 15px var(--neon-purple), inset 0 0 20px rgba(176,38,255,0.2);
+  border-radius: 2px;
+}
+
+/* Now playing */
+.now-playing {
+  font-size: 13px;
+  color: var(--neon-cyan);
+  letter-spacing: 2px;
+  text-shadow: 0 0 6px var(--neon-cyan);
+  min-height: 18px;
+  text-align: center;
+}
+.now-playing .track-name {
+  display: block;
+  font-size: 18px;
+  color: #fff;
+  letter-spacing: 3px;
+  margin-top: 4px;
+  text-shadow: 0 0 8px var(--neon-green);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Progress bar */
+.progress-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--neon-green);
+}
+.progress-bar {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--neon-green);
+  border-radius: 3px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan), var(--neon-purple));
+  box-shadow: 0 0 10px var(--neon-green);
+  transition: width 0.1s linear;
+}
+
+/* Buttons */
+.buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+.btn {
+  background: transparent;
+  border: 1px solid var(--neon-green);
+  color: var(--neon-green);
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  text-shadow: 0 0 6px var(--neon-green);
+  box-shadow: 0 0 10px rgba(57,255,20,0.3), inset 0 0 10px rgba(57,255,20,0.1);
+}
+.btn:hover {
+  background: rgba(57,255,20,0.15);
+  box-shadow: 0 0 20px var(--neon-green), inset 0 0 15px rgba(57,255,20,0.3);
+  transform: scale(1.08);
+}
+.btn.play {
+  width: 70px; height: 70px;
+  font-size: 24px;
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px var(--neon-cyan);
+  box-shadow: 0 0 20px var(--neon-cyan), inset 0 0 15px rgba(0,255,247,0.2);
+}
+.btn.play:hover {
+  background: rgba(0,255,247,0.15);
+  box-shadow: 0 0 30px var(--neon-cyan);
+}
+.btn:active { transform: scale(0.95); }
+
+/* Tracklist */
+.tracklist {
+  flex: 1;
+  overflow-y: auto;
+  border: 1px solid rgba(176,38,255,0.4);
+  background: rgba(0,0,0,0.4);
+  padding: 8px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.6);
+  min-height: 120px;
+}
+.tracklist::-webkit-scrollbar { width: 6px; }
+.tracklist::-webkit-scrollbar-track { background: #000; }
+.tracklist::-webkit-scrollbar-thumb { background: var(--neon-purple); }
+
+.track {
+  padding: 8px 10px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: all 0.2s;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.track:hover {
+  background: rgba(57,255,20,0.1);
+  border-left-color: var(--neon-green);
+}
+.track.active {
+  background: rgba(57,255,20,0.2);
+  border-left-color: var(--neon-cyan);
+  color: #fff;
+  text-shadow: 0 0 6px var(--neon-green);
+}
+.track .num { color: var(--neon-purple); min-width: 24px; }
+.track .dur { color: var(--neon-cyan); font-size: 11px; }
+
+/* Status line */
+.status {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--neon-purple);
+  text-align: center;
+  text-shadow: 0 0 6px var(--neon-purple);
+  opacity: 0.8;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .player { grid-template-columns: 1fr; padding: 20px; }
+  .title .album { font-size: 28px; }
+  .btn { width: 44px; height: 44px; font-size: 16px; }
+  .btn.play { width: 60px; height: 60px; font-size: 20px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-layer"></div>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<!-- Floating runes (decorative) -->
+<script>
+  const runeChars = ['ᚠ','','ᚦ','ᚨ','','ᚲ','ᚷ','','ᚺ','ᚾ','','ᛃ','ᛇ','','ᛉ','ᛊ','','ᛒ','ᛖ','','ᛚ','ᛜ','','ᛟ','⌬','⏣','⎔','','△','⬡'];
+  for (let i = 0; i < 14; i++) {
+    const r = document.createElement('div');
+    r.className = 'rune';
+    r.textContent = runeChars[Math.floor(Math.random() * runeChars.length)];
+    r.style.left = Math.random() * 100 + 'vw';
+    r.style.animationDelay = (Math.random() * 14) + 's';
+    r.style.animationDuration = (10 + Math.random() * 10) + 's';
+    r.style.fontSize = (18 + Math.random() * 24) + 'px';
+    document.body.appendChild(r);
+  }
+</script>
+
+<!-- ============================================================
+     PLAYER UI
+     ============================================================ -->
+<div class="player">
+
+  <!-- LEFT: Artwork + Title -->
+  <div class="artwork-wrap">
+    <div class="artwork">
+      <img src="https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/1782681152832.png" alt="OVERTHRONE artwork" />
+    </div>
+    <div class="title">
+      <div class="group">HOLLOW POINT HANDSHAKE</div>
+      <div class="album">OVERTHRONE</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Controls -->
+  <div class="controls-side">
+    <canvas class="visualizer" id="viz"></canvas>
+
+    <div class="now-playing">
+      <span>// NOW TRANSMITTING //</span>
+      <span class="track-name" id="trackName">—</span>
+    </div>
+
+    <div class="progress-wrap">
+      <span id="curTime">0:00</span>
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span id="totalTime">0:00</span>
+    </div>
+
+    <div class="buttons">
+      <button class="btn" id="prevBtn" title="Previous">⏮</button>
+      <button class="btn play" id="playBtn" title="Play / Pause">▶</button>
+      <button class="btn" id="nextBtn" title="Next">⏭</button>
+    </div>
+
+    <div class="status" id="status">◉ STANDBY // AWAITING COMMAND</div>
+
+    <div class="tracklist" id="tracklist"></div>
+  </div>
+</div>
+
+<!-- Hidden audio element -->
+<audio id="audio" preload="auto" crossorigin="anonymous"></audio>
+
+<script>
+/* ============================================================
+   🔧🔧 YOUR TRACKS ARE LOADED 🔧🔧🔧
+   ============================================================ */
+const TRACKS = [
+  { name: "01 // WELCOME", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/welcome_and_gloc_plug.mp3" },
+  { name: "02 // SLIME SKREEZY", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/Scree%20Z%20Slime.wav" },
+  { name: "03 // WEDGAF", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/Chrome%20Barrel%20Click.wav" },
+  { name: "04 // LACKIN", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/lackin%5BHPH-eSKREEZe%5D.mp3" },
+  { name: "05 // FUCKYOUDIE", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/fuck_you_die_dumbfuck_gem_1_(cover)_(1).mp3" },
+  { name: "06 // OVERTHRONE", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/ovarownSlime%20Ritual%20(VIP%20MIX)%20-%20%7BS.%20P.%20G%7D%20(Remix).mp3" },
+  { name: "07 // WIZARDMAN", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/%5Bwizard%20mann2%5D%20Skree-zzzzz%20(Remix).wav" },
+  { name: "08 // NOT RIGHT", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/%EA%A7%81I%F0%93%8A%88%E2%8B%BF%E2%93%B6%F0%9D%96%99%F0%9D%96%8D%F0%9D%96%8A%E2%84%A4%F0%93%8A%89%20-%20something%20ain't%20rightI%EA%A7%82.mp3" },
+  { name: "09 // THE SWAGGIN WAGON", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/THE_SWAGGIN_WAGON%5BTRILL-BO_SWAGGINZ%5D.mp3" },
+  { name: "10 // PUT THE FRIES IN THE BAG", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/lackinonfries.mp3" },
+  { name: "11 // SKREEZUS CHRIST", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/New%20Folder/Skreezusjesus2.mp3" },
+  { name: "12 // RACE2GRACE", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/A%20race%20to%20grace.mp3" },
+  { name: "13 // THE ZIZZLEZOP v5.0", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123%20overthrone/%E2%80%A0ZizzleZop(TheCrown)%5Bshifted%5D%20.wav" },
+  { name: "14 // UH-NOOB-US", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/NATE%20DOGGu8u77u%20(Remastered)%20(1)%20(1).mp3" },
+  { name: "15 // THE ZIZZLEZOP v3.2", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/when%20I%20come%20around(theydontlikeit).mp3" },
+  { name: "16 // BEEN AWHILE", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/New%20Folder/I%20heard%20there's%20a%20new%20King%20in%20town%20(Edit)%20(Cover).mp3" },
+  { name: "17 // UNKNOWN SIGNAL", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/nonexistentqweeb.wav" },
+  { name: "18 // SHADOW KINGZ", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/HPH_ft_eSKREEZe_Shadow-Kingz.wav" },
+  { name: "19 // STOLE THE CROWN", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/%E2%86%92%20%5BE-SKREEZ-E%5D%20-%20(GOT_THE_CROWN)%20.mp3" },
+  { name: "20 // SNAKE IN THE GRASS", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/E-SKREEZ-E%20-%20Mom's%20Vermouth%20-%20.mp3" },
+  { name: "21 // A2FGD", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/A2FGD.wav" },
+  { name: "22 // WHEN ANGELS DIE", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/ESKREEZWalkAngelmastered.wav" },
+  { name: "23 // GODS SENSE OF HUMOR", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/I'm%20uh%20let%20it%20do%20it's%20dance%2C%20let%20it%20do%20t.wav" },
+  { name: "24 // A KEY 2 THE ZOO", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/Hell%20no%20bitch%20nate%20g-funk%20o%20gooe%20Ritual%20(VIP%20MIX)%20-%20%7BS.%20P.%20G%7D%20(Remix)%20(1)%20(1)%20(1).mp3" },
+  { name: "25 // GANGSTA GOO (ft. NateFrogg)", src: "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/222/GLCKSHMN%20THIS%201%20%5BGANGSTA%20GOO%5Dleeper%20cells%20_%20forcing%20your%20Ascecooliinsi%20333.mp3" }
+];
+
+/* ============================================================
+   🔧 EDIT: BACKGROUND / ARTWORK IMAGE URL
+   ============================================================ */
+const ARTWORK_URL = "https://filedn.com/luVQpfvarUWjcTyJ5tTm0Gj/123hphssss/1782681152832.png";
+
+/* ============================================================
+   PLAYER LOGIC — you probably don't need to touch this
+   ============================================================ */
+const audio     = document.getElementById('audio');
+const playBtn   = document.getElementById('playBtn');
+const prevBtn   = document.getElementById('prevBtn');
+const nextBtn   = document.getElementById('nextBtn');
+const trackName = document.getElementById('trackName');
+const tracklist = document.getElementById('tracklist');
+const progressFill = document.getElementById('progressFill');
+const progressBar  = document.getElementById('progressBar');
+const curTime   = document.getElementById('curTime');
+const totalTime = document.getElementById('totalTime');
+const status    = document.getElementById('status');
+const viz       = document.getElementById('viz');
+const ctx       = viz.getContext('2d');
+
+let current = 0;
+let isPlaying = false;
+let audioCtx, analyser, source, dataArray;
+
+/* Build tracklist UI */
+function buildTracklist() {
+  tracklist.innerHTML = '';
+  TRACKS.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'track' + (i === current ? ' active' : '');
+    div.innerHTML = `<span><span class="num">${String(i+1).padStart(2,'0')}</span> ${t.name}</span>`;
+    div.addEventListener('click', () => loadTrack(i, true));
+    tracklist.appendChild(div);
+  });
+}
+
+/* Load a track by index */
+function loadTrack(index, autoplay = false) {
+  if (index < 0) index = TRACKS.length - 1;
+  if (index >= TRACKS.length) index = 0;
+  current = index;
+  audio.src = TRACKS[current].src;
+  trackName.textContent = TRACKS[current].name;
+  buildTracklist();
+  status.textContent = '◉ LOADING SIGNAL...';
+  if (autoplay) {
+    audio.play().then(() => setPlaying(true)).catch(() => {
+      status.textContent = '⚠ CLICK PLAY TO BEGIN TRANSMISSION';
+    });
+  } else {
+    status.textContent = '◉ TRACK LOCKED // READY';
+  }
+}
+
+/* Play / Pause toggle */
+function togglePlay() {
+  if (!audio.src) loadTrack(0);
+  if (audio.paused) {
+    audio.play().then(() => setPlaying(true)).catch(e => {
+      status.textContent = '⚠ TRANSMISSION BLOCKED';
+    });
+  } else {
+    audio.pause();
+    setPlaying(false);
+  }
+}
+
+function setPlaying(state) {
+  isPlaying = state;
+  playBtn.textContent = state ? '❚❚' : '▶';
+  status.textContent = state ? '◉ TRANSMITTING //' + TRACKS[current].name : '◉ PAUSED';
+  if (state) initAudioGraph();
+}
+
+/* Next / Previous */
+function nextTrack() { loadTrack(current + 1, isPlaying); }
+function prevTrack() { loadTrack(current - 1, isPlaying); }
+
+/* Auto-advance when track ends */
+audio.addEventListener('ended', nextTrack);
+
+/* Progress + time */
+audio.addEventListener('timeupdate', () => {
+  if (audio.duration) {
+    const pct = (audio.currentTime / audio.duration) * 100;
+    progressFill.style.width = pct + '%';
+    curTime.textContent = fmt(audio.currentTime);
+    totalTime.textContent = fmt(audio.duration);
+  }
+});
+audio.addEventListener('loadedmetadata', () => {
+  totalTime.textContent = fmt(audio.duration);
+});
+
+/* Click progress bar to seek */
+progressBar.addEventListener('click', (e) => {
+  const rect = progressBar.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  if (audio.duration) audio.currentTime = pct * audio.duration;
+});
+
+/* Format seconds to m:ss */
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60).toString().padStart(2, '0');
+  return m + ':' + sec;
+}
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  if (e.code === 'ArrowRight') nextTrack();
+  if (e.code === 'ArrowLeft') prevTrack();
+});
+
+/* Button wiring */
+playBtn.addEventListener('click', togglePlay);
+nextBtn.addEventListener('click', nextTrack);
+prevBtn.addEventLis

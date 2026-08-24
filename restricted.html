@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body {
+    background: #050505;
+    color: #ff0000;
+    font-family: 'Courier New', Courier, monospace;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+  }
+
+  /* Frequency Drift Static */
+  .static {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/5/5a/Static_noise.gif');
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  /* Containment Alert */
+  .alert-box {
+    border: 2px solid #ff0000;
+    padding: 40px;
+    text-align: center;
+    background: rgba(20, 0, 0, 0.9);
+    box-shadow: 0 0 20px #ff0000;
+    animation: flicker 0.2s infinite;
+  }
+
+  @keyframes flicker {
+    0% { opacity: 0.9; }
+    50% { opacity: 1; }
+    100% { opacity: 0.8; }
+  }
+
+  h1 { font-size: 3rem; margin: 0; letter-spacing: 10px; }
+  p { color: #888; font-size: 0.8rem; text-transform: uppercase; }
+
+  /* Glitch Text Effect */
+  .glitch {
+    position: relative;
+    display: inline-block;
+  }
+
+  .glitch::before, .glitch::after {
+    content: "RESTRICTED ACCESS";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: black;
+  }
+
+  .glitch::before { left: 2px; text-shadow: -2px 0 blue; clip: rect(44px, 450px, 56px, 0); animation: noise-1 2s infinite linear alternate-reverse; }
+  .glitch::after { left: -2px; text-shadow: -2px 0 lime; clip: rect(44px, 450px, 56px, 0); animation: noise-2 3s infinite linear alternate-reverse; }
+
+  @keyframes noise-1 {
+    0% { clip: rect(20px, 9999px, 40px, 0); }
+    100% { clip: rect(80px, 9999px, 100px, 0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="static"></div>
+
+<div class="alert-box">
+  <p>Department of Bio-Digital Security</p>
+  <h1 class="glitch">RESTRICTED ACCESS</h1>
+  <p>Containment Level: AXCENSION-77373</p>
+  <p style="margin-top: 20px; color: #ff0000;">SIGNAL INTERFERENCE DETECTED</p>
+</div>
+
+</body>
+</html>
